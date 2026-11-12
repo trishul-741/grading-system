@@ -1,0 +1,142 @@
+{
+  "repository": "CodeGraderBench/CodeGraderBench",
+  "requested_revision": "main",
+  "resolved_revision": "4d9ffacbeb4dc5a86793b78736b94e0907834d53",
+  "downloaded_at_utc": "2026-11-02T11:56:23.598674+00:00",
+  "splits": {
+    "test": {
+      "actual_rows": 40282,
+      "features": {
+        "Question": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "criterion": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "No of Ratings": {
+          "dtype": "int32",
+          "_type": "Value"
+        },
+        "Rating A": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Rating B": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Rating C": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Rating D": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Submission": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Ground Truth": {
+          "dtype": "string",
+          "_type": "Value"
+        }
+      },
+      "dataset_version": "0.0.0",
+      "fingerprint": "c5453b7341e74e29",
+      "license": "",
+      "citation": ""
+    },
+    "train": {
+      "actual_rows": 8784,
+      "features": {
+        "Question": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "criterion": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "No of Ratings": {
+          "dtype": "int32",
+          "_type": "Value"
+        },
+        "Rating A": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Rating B": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Rating C": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Rating D": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Submission": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "Ground Truth": {
+          "dtype": "string",
+          "_type": "Value"
+        }
+      },
+      "dataset_version": "0.0.0",
+      "fingerprint": "dd8b86786b10dc88",
+      "license": "",
+      "citation": ""
+    }
+  },
+  "card_metadata": {
+    "language": [
+      "en"
+    ],
+    "license": "mit",
+    "task_categories": [
+      "text-classification"
+    ],
+    "pretty_name": "CodeGraderBench",
+    "tags": [
+      "education",
+      "code-grading",
+      "automated-assessment",
+      "rubric-based-grading"
+    ]
+  },
+  "upstream_files": [
+    {
+      "path": "upstream/.gitattributes",
+      "bytes": 2504,
+      "sha256": "9e75dd981de037ec3769f24f790e126bc5a160b6871f510214e68dc70649aeeb"
+    },
+    {
+      "path": "upstream/README.md",
+      "bytes": 4190,
+      "sha256": "97436497bb082ff1877d349a592b2491ad800bc15086120f8c5d817d3bab95c6"
+    },
+    {
+      "path": "upstream/data/test-00000-of-00001.parquet",
+      "bytes": 4231242,
+      "sha256": "546ea48dd41aa837bcc2e503e6fca815861648fde604d127dd660b41414146b9"
+    },
+    {
+      "path": "upstream/data/train-00000-of-00001.parquet",
+      "bytes": 271947,
+      "sha256": "c98bca561f534b6b896d5cc217e0d79e9dafe9a6db1ab58abe1685e84751e26c"
+    }
+  ],
+  "records_sha256": "9b8d39d6cf7a02cc2205961e67b8d6efa07a591601104f8913a94dab74742de9",
+  "acquisition_library_versions": {
+    "datasets": "4.8.5",
+    "pandas": "3.1.0",
+    "huggingface_hub": "1.33.0"
+  }
+}

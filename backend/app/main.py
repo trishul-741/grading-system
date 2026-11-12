@@ -14,8 +14,13 @@ from app.routers.submissions import (
     router as submission_router
 )
 from app.routers.objective_grading import router as objective_grading_router
+from app.routers.llm_grading import router as llm_grading_router
 from app.routers.auth import router as auth_router
 from app.routers.assignment_memberships import router as assignment_membership_router
+from app.routers.experiments import router as experiment_router
+from app.routers.human_evaluations import router as human_evaluation_router
+from app.routers.adversarial import router as adversarial_router
+from app.routers.reliability_analysis import router as reliability_analysis_router
 
 
 app = FastAPI(
@@ -51,8 +56,13 @@ app.include_router(test_case_router)
 app.include_router(reference_solution_router)
 app.include_router(submission_router)
 app.include_router(objective_grading_router)
+app.include_router(llm_grading_router)
 app.include_router(auth_router)
 app.include_router(assignment_membership_router)
+app.include_router(experiment_router)
+app.include_router(human_evaluation_router)
+app.include_router(adversarial_router)
+app.include_router(reliability_analysis_router)
 
 
 @app.get("/")

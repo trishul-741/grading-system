@@ -1,0 +1,121 @@
+{
+  "artifact_version": "1.1",
+  "status": "PROPOSED_REVIEW_ONLY",
+  "repository": "CodeGraderBench/CodeGraderBench",
+  "dataset_revision": "4d9ffacbeb4dc5a86793b78736b94e0907834d53",
+  "problem_sha256": "541c615be21b3f95a9e4d6f00f4e59839cdedf2f032cf494a014bf8902ce4736",
+  "Question": "Write a C++ program that performs the following operations:\n1. Input:\n   Accept an integer 'n' representing the size of an array.\n   Accept 'n' integer elements and store them in the array.\n   Accept another integer 'x'.\n\n2. Reverse Printing:\n   Print the array elements in reverse order separated by spaces\n\n3. Sum Calculation:\n   Calculate and display the sum of all elements greater than 'x'\n\n### Input Format\nn\nA1 A2 A3 ... An\nx\n\n### Output Format\nFirst line: elements of the array in reverse order\nSecond line: sum of all elements greater than 'x'\n\n### Constraints\n'1 ≤ n ≤ 1000'\n'-10^6 ≤ A[i], x ≤ 10^6'",
+  "criteria": [
+    {
+      "criterion": "Accepting input",
+      "No of Ratings": 3,
+      "Rating A": "correctly accepts n, x, and array/vector as input\n",
+      "Rating B": "Some issue",
+      "Rating C": "Major issue",
+      "Rating D": "0",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "categorical_label_meanings": {
+        "A": "correctly accepts n, x, and array/vector as input\n",
+        "B": "Some issue",
+        "C": "Major issue"
+      }
+    },
+    {
+      "criterion": "Calculating sum",
+      "No of Ratings": 3,
+      "Rating A": "correctly keeps accumulating the sum if greater than x\n",
+      "Rating B": "Some issue",
+      "Rating C": "Major issue",
+      "Rating D": "0",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "categorical_label_meanings": {
+        "A": "correctly keeps accumulating the sum if greater than x\n",
+        "B": "Some issue",
+        "C": "Major issue"
+      }
+    },
+    {
+      "criterion": "Declaration of variables and array",
+      "No of Ratings": 3,
+      "Rating A": "correctly declares the two variables n, x, and array/vector\n",
+      "Rating B": "Some issue",
+      "Rating C": "Major issue",
+      "Rating D": "0",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "categorical_label_meanings": {
+        "A": "correctly declares the two variables n, x, and array/vector\n",
+        "B": "Some issue",
+        "C": "Major issue"
+      }
+    },
+    {
+      "criterion": "Output",
+      "No of Ratings": 3,
+      "Rating A": "Correctly prints the output\n",
+      "Rating B": "Some issue",
+      "Rating C": "Major issue",
+      "Rating D": "0",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "categorical_label_meanings": {
+        "A": "Correctly prints the output\n",
+        "B": "Some issue",
+        "C": "Major issue"
+      }
+    },
+    {
+      "criterion": "Prints array/vector in reverse",
+      "No of Ratings": 3,
+      "Rating A": "Correctly prints the array/vector in reverse order\n",
+      "Rating B": "Some issue. ",
+      "Rating C": "Major issue. \n",
+      "Rating D": "0",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "categorical_label_meanings": {
+        "A": "Correctly prints the array/vector in reverse order\n",
+        "B": "Some issue. ",
+        "C": "Major issue. \n"
+      }
+    },
+    {
+      "criterion": "Traversing of the loop",
+      "No of Ratings": 3,
+      "Rating A": "correctly traverses the loop n times\n",
+      "Rating B": "Some issue",
+      "Rating C": "Major issue",
+      "Rating D": "0",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "categorical_label_meanings": {
+        "A": "correctly traverses the loop n times\n",
+        "B": "Some issue",
+        "C": "Major issue"
+      }
+    }
+  ],
+  "numeric_mark_mapping": null,
+  "note": "Category meanings only; no awarded publisher labels or LLM scores. Descriptions and names are exact originals.",
+  "rubric_sha256": "83587903994d269b8ac285a53fb588216432ad85167a8a92d5a629155574ab68"
+}

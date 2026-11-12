@@ -1,0 +1,7 @@
+criterion,active_labels,eligible_submissions,eligible_counts,proposed_submissions,proposed_counts
+Accepting input,"[""A"",""B"",""C""]",152,"{""A"":145,""B"":3,""C"":4}",50,"{""A"":47,""B"":2,""C"":1}"
+Calculating sum,"[""A"",""B"",""C""]",152,"{""A"":139,""B"":4,""C"":9}",50,"{""A"":43,""B"":2,""C"":5}"
+Declaration of variables and array,"[""A"",""B"",""C""]",152,"{""A"":142,""B"":8,""C"":2}",50,"{""A"":44,""B"":5,""C"":1}"
+Output,"[""A"",""B"",""C""]",152,"{""A"":133,""B"":11,""C"":8}",50,"{""A"":41,""B"":6,""C"":3}"
+Prints array/vector in reverse,"[""A"",""B"",""C""]",152,"{""A"":140,""B"":2,""C"":10}",50,"{""A"":45,""B"":1,""C"":4}"
+Traversing of the loop,"[""A"",""B"",""C""]",152,"{""A"":145,""B"":1,""C"":6}",50,"{""A"":47,""B"":1,""C"":2}"

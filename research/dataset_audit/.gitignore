@@ -1,0 +1,6 @@
+.venv/
+raw/cache/
+raw/dataset/
+__pycache__/
+annotation_private/*
+!annotation_private/.gitignore

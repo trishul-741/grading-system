@@ -20,3 +20,15 @@ runs through protected development API routes. A separate worker executes only
 approved test snapshots, persists per-test evidence, and computes an objective
 percentage without finalizing the assignment grade. The guide includes migration,
 API, worker, testing, and recovery instructions.
+
+The [LLM Rubric Grader](docs/llm-grader.md) adds a separate asynchronous worker
+for instructor-defined LLM criteria, with immutable rubric snapshots, validated
+source evidence, private staff-only results, bounded provider retries, and
+independent scores. The guide documents configuration, API examples, adversarial
+handling, and mocked-provider versus PostgreSQL integration tests.
+
+The [Reliability Evaluation Framework](docs/reliability-framework.md) orchestrates
+controlled repeated grades, stores independent human annotations and adjudications,
+and reports consistency, agreement, adversarial comparisons, latency, and explicit
+token costs. It reuses the LLM worker and preserves every attempt without making
+confidence-based grading or final-grade decisions.
