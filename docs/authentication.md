@@ -17,7 +17,13 @@ fallback key is used. These established libraries follow the approach in the
   `token_type="bearer"`, and `expires_in` seconds. Email is normalized to lowercase.
   Unknown email, incorrect password, invalid legacy hash, disabled account, and
   invalid role produce the same generic 401. A dummy Argon2 verification covers
-  unknown accounts and unsupported hashes. No public registration is exposed.
+  unknown accounts and unsupported hashes.
+- `POST /auth/register`: JSON `name`, `email`, and `password` (12–1024 characters).
+  Creates an active STUDENT account and returns its public profile with status 201.
+  Duplicate emails return 409. Extra fields, including role, are rejected. Passwords
+  are stored only as salted Argon2id hashes. The UI then signs in using `/auth/login`.
+  Staff accounts remain operator-provisioned. Email verification and self-service
+  password recovery are not configured; registration does not verify email ownership.
 - `GET /auth/me`: authenticated account UUID, name, email, role, and active
   status. Password hashes are never serialized.
 - `POST /auth/logout`: revokes the current persisted session and returns 204.
@@ -218,12 +224,13 @@ No existing account, password hash, assignment, submission, test, or grading
 history is rewritten. No credentials are implicitly upgraded or reset. No
 production `Base.metadata.create_all()` shortcut was introduced.
 
-The initial revisions `a38fb9beff0d` and `5f8909e84569` are empty: the repository
-still cannot bootstrap all legacy tables through Alembic on an empty database.
-This migration assumes the initialized legacy schema. Existing history was not
-rewritten, stamped over, or dropped. A future reviewed baseline/restore procedure
-is required for a clean deployment. SQLite `create_all` is confined to isolated
-unit fixtures; live PostgreSQL integration requires migration head.
+The historical revisions `a38fb9beff0d` and `5f8909e84569` are empty. The new
+ancestor `091a2b3c4d50` supplies the missing five-table legacy baseline, allowing
+`alembic upgrade head` on an empty PostgreSQL database. Already-versioned databases
+do not replay this ancestor. Unversioned databases with existing tables must be
+reconciled explicitly; the migration does not overwrite or silently skip tables.
+Fresh upgrade and `alembic check` were verified on 2026-11-25. SQLite `create_all`
+remains confined to isolated unit fixtures.
 
 ## Verification on 2026-10-23
 

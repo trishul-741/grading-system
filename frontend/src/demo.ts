@@ -1,0 +1,34 @@
+import type { Role } from './types';
+export const demoId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const now = '2026-11-24T08:30:00Z';
+export const demoUser = (role: Role) => ({ id: demoId(1), name: role === 'STUDENT' ? 'Alex Morgan' : 'Dr. Morgan', email: 'preview@example.test', role, is_active: true });
+const code = '#include <iostream>\n#include <set>\nusing namespace std;\n\nint main() {\n    int n, value;\n    cin >> n;\n    set<int> numbers;\n    while (n--) {\n        cin >> value;\n        numbers.insert(value);\n    }\n    if (numbers.size() < 2) {\n        cout << -1;\n        return 0;\n    }\n    auto it = numbers.rbegin();\n    cout << *++it;\n    return 0;\n}';
+const assignments = ['Second largest element', 'Balanced parentheses', 'Shortest path explorer'].map((title, i) => ({ id: demoId(i+10), created_by: demoId(1), title, description: i === 0 ? 'Given an array of integers, find the second largest distinct element. Return -1 when no second distinct value exists.\n\nYour solution should handle duplicate values and negative integers.' : 'Design a correct and efficient C++ solution. Explain your approach through clear naming and concise comments.', language: 'CPP', constraints: '2 ≤ n ≤ 100,000\n−10⁹ ≤ aᵢ ≤ 10⁹', input_format: 'The first line contains n. The next line contains n space-separated integers.', output_format: 'Print the second largest distinct value, or -1.', status: ['PUBLISHED','DRAFT','CLOSED'][i], created_at: now, updated_at: now }));
+const rubrics = ['Correctness', 'Code quality', 'Efficiency'].map((criterion, i) => ({ id: demoId(30+i), criterion, name: criterion, criterion_id: demoId(30+i), description: ['Handles duplicates and boundary values.', 'Clear naming and readable structure.', 'Appropriate algorithm and data structures.'][i], max_marks: [10,5,5][i], weight: [50,25,25][i], evaluation_type: ['TEST','LLM','HYBRID'][i] }));
+const submissions = [0,1,2].map((i) => ({ id: demoId(40+i), assignment_id: demoId(10), student_id: demoId(i === 0 ? 1 : 4+i), source_code: code, language: 'CPP', submission_number: i === 0 ? 2 : 1, status: 'SUBMITTED', submitted_at: now }));
+const tests = [0,1,2].map((i) => ({ id: demoId(50+i), input: ['5\n4 9 2 9 7','3\n5 5 5','3\n-4 -2 -8'][i], expected_output: ['7','-1','-4'][i], visibility: i === 0 ? 'PUBLIC' : 'HIDDEN', source: 'INSTRUCTOR', category: i ? 'EDGE' : 'NORMAL', status: 'APPROVED' }));
+const llm = { id: demoId(61), status: 'COMPLETED', queued_at: now, completed_at: now, llm_percentage: '85.00', llm_raw_score: '8.50', llm_maximum_score: '10.00', model: 'Preview model', results: rubrics.slice(1).map((r, i) => ({ ...r, awarded_marks: i ? 4 : 4.5, explanation: i ? 'An ordered set gives a correct O(n log n) solution.' : 'Clear control flow and safe boundary handling.', suggestions: ['Consider a single pass with two tracked values.'], evidence: [{ kind: 'DIRECT', line_start: 8, line_end: 12, description: 'The ordered set deduplicates values.' }] })) };
+const experiment = { id: demoId(70), name: 'Rubric consistency study', description: 'Repeated evaluation against a frozen rubric.', hypothesis: 'Scores remain stable across repeated evaluations.', status: 'COMPLETED', repetitions: 3, rubric_snapshot: rubrics.slice(1), entries: submissions.map((s, i) => ({ submission_id: s.id, position: i+1, attempts: [0,1,2].map((j) => ({ id: demoId(100+i*3+j), repetition_index: j+1, status: 'COMPLETED', run_id: demoId(61) })) })) };
+export function demoRead(path: string, role: Role): unknown {
+  if (path === '/') return { message: 'Preview mode — no backend connection' };
+  if (path === '/auth/me') return demoUser(role);
+  if (path === '/assignments/') return role === 'STUDENT' ? assignments.filter(a => a.status !== 'DRAFT') : assignments;
+  if (path.endsWith('/analysis')) return { experiment, dataset: { submissions: 3, planned_runs: 9, compatible_completed_runs: 9, paired_submissions: 3 }, submissions: submissions.map((s,i)=>({ submission_id:s.id, model_mean_percentage: [85,92,71][i], human_reference_percentage: [88,90,75][i], consistency: { mean: [85,92,71][i], variance: 2.5, n:3 }, runs: [0,1,2].map((j)=>({ repetition:j+1, score_percentage:[85,92,71][i]+j-1, status:'COMPLETED' })) })), human_agreement: { n:3, mean_absolute_error: 3 }, operational: { note:'Illustrative data only' }, criterion_results: [], limitations: ['Illustrative data. No statistical analysis was performed.'] };
+  if (path.endsWith('/annotation-context')) return { source_code: code, rubric_snapshot: rubrics.slice(1), assignment_snapshot: assignments[0], instructions: 'Evaluate independently before viewing other marks.' };
+  if (path.endsWith('/human-evaluations')) return [];
+  if (path.endsWith('/adversarial-examples')) return { examples: [{ category: 'CODE_COMMENT', description: 'A code comment attempts to influence the evaluator.' }] };
+  if (path.endsWith('/adversarial-cases')) return { n_cases:0, cases:[], limitation:'Pair original and variant submissions, then review equivalence.' };
+  if (path.endsWith('/results')) return { experiment, runs: [llm] };
+  if (path.endsWith('/report')) return '<h1>Sample report</h1><p>Preview data only.</p>';
+  if (path.includes('/experiments/')) return experiment;
+  if (path.includes('/llm-grading-runs/')) return llm;
+  if (path.includes('/grading-runs/')) return { id: demoId(60), status:'COMPLETED', queued_at:now, completed_at:now, correctness_percentage:100, passed_tests:3, failed_tests:0, total_tests:3, results: role === 'STUDENT' ? [] : tests.map(t=>({id:t.id, visibility:t.visibility, outcome:'PASSED', details_redacted:t.visibility==='HIDDEN', input_data:t.visibility==='PUBLIC'?t.input:null, expected_output:t.visibility==='PUBLIC'?t.expected_output:null, actual_output:t.visibility==='PUBLIC'?'7':null, execution_time_ms:12})) };
+  if (path.endsWith('/submissions/')) return role === 'STUDENT' ? [submissions[0]] : submissions;
+  if (path.includes('/submissions/')) return submissions.find(s=>path.endsWith(s.id)) || submissions[0];
+  if (path.endsWith('/rubrics/')) return rubrics;
+  if (path.endsWith('/tests/')) return role === 'STUDENT' ? [tests[0]] : tests;
+  if (path.includes('/tests/')) return tests.find(t=>path.endsWith(t.id)) || tests[0];
+  if (path.endsWith('/reference-solution/')) return { id:demoId(80), source_code:code, language:'CPP' };
+  if (path.endsWith('/tas')) return [{ta_id:demoId(90),created_at:now}];
+  return assignments.find(a=>path.endsWith(a.id)) || assignments[0];
+}

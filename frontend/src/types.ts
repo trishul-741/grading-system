@@ -1,0 +1,14 @@
+export type Role = 'INSTRUCTOR' | 'TA' | 'STUDENT' | 'ADMIN';
+export type Language = 'CPP' | 'PYTHON' | 'JAVA' | 'C' | 'JAVASCRIPT';
+export interface User { id: string; name: string; email: string; role: Role; is_active: boolean }
+export interface Assignment { id: string; created_by: string; title: string; description: string; language: Language; constraints: string | null; input_format: string | null; output_format: string | null; status: 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'ARCHIVED'; created_at: string; updated_at: string }
+export interface Rubric { id: string; criterion: string; description: string | null; max_marks: number; weight: number; evaluation_type: string }
+export interface TestCase { id: string; input: string; expected_output: string; visibility: string; source: string; category: string; status: string }
+export interface Submission { id: string; student_id: string; assignment_id: string; source_code: string; language: Language; submission_number: number; status: string; submitted_at: string }
+export interface Criterion { criterion_id?: string; criterion_id_snapshot?: string; name: string; description?: string; max_marks: number | string; awarded_marks?: number | string; rationale?: string; explanation?: string; suggestions?: string[]; evidence?: { start_line?: number; end_line?: number; [key: string]: unknown }[] }
+export interface GradingRun { id: string; status: string; queued_at: string; completed_at: string | null; correctness_percentage?: number | null; passed_tests?: number; total_tests?: number; failed_tests?: number; llm_percentage?: number | string | null; llm_raw_score?: number | string | null; llm_maximum_score?: number | string | null; error_message?: string | null; error_category?: string; results: (Criterion & { id: string; visibility?: string; outcome?: string; details_redacted?: boolean; input_data?: string; expected_output?: string; actual_output?: string; stderr?: string; execution_time_ms?: number })[]; [key: string]: unknown }
+export interface Experiment { id: string; name: string; hypothesis: string; description?: string; status: string; repetitions: number; rubric_snapshot: Criterion[]; entries: { submission_id: string; position: number; attempts: { id: string; repetition_index: number; status: string; run_id: string | null }[] }[]; [key: string]: unknown }
+export interface AnnotationContext { source_code: string; rubric_snapshot: Criterion[]; assignment_snapshot: Record<string, unknown>; instructions: string }
+export interface HumanEvaluation { id: string; evaluator_id: string; version: number; status: string; rationale: string; results: Criterion[]; created_at: string }
+export const languages: Language[] = ['CPP', 'PYTHON', 'JAVA', 'C', 'JAVASCRIPT'];
+export const languageName: Record<Language, string> = { CPP: 'C++', PYTHON: 'Python', JAVA: 'Java', C: 'C', JAVASCRIPT: 'JavaScript' };
