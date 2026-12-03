@@ -1,0 +1,18 @@
+E1/E2 CSV QUICK REFERENCE (exact column order)
+1 annotation_id — opaque ID exactly as in packet/template
+2 evaluator_pseudonym — coordinator-assigned pseudonym
+3 criterion_name — exact criterion name from template
+4 categorical_label — exact A/B/C; blank for NOT_RATEABLE
+5 annotation_status — exact protocol/template value; COMPLETED for completed ratings
+6 rationale — required concise reason
+7 source_line_references — one-based original lines, e.g. 1 or 1-3,5
+8 protocol_version — 1.2
+9 rubric_version — frozen-original-rubric-v1
+10 annotation_version — initial version 1
+11 supersedes_annotation_id — blank for initial version
+12 timestamp_utc — ISO UTC timestamp with seconds and Z or +00:00
+
+Exactly 300 rows = 50 opaque IDs × 6 original criteria. No duplicates, missing rows, extra columns or altered order.
+A/B/C are the only active labels. D is inactive. Do not enter numeric marks, percentages or literal text "null".
+NOT_RATEABLE requires blank categorical_label and a non-empty rationale.
+Do not silently correct or overwrite a submitted/locked CSV. Ask the coordinator about a versioned correction.

@@ -1,0 +1,125 @@
+{
+  "version": "1.1",
+  "dataset_revision": "4d9ffacbeb4dc5a86793b78736b94e0907834d53",
+  "reviews": {
+    "06c32f92ea366752a442a1bf60b1e1f0269deb7e067b7954c660ef117e860a0d": {
+      "title": "Recursive combination counting",
+      "question_clarity": "LOW",
+      "rubric_alignment": "CONTRADICTION",
+      "review_notes": "Question base cases use n=1/k=1 but the rubric describes zero cases; undefined zero-state behavior and encoding artifacts require resolution.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "0b10b14c9810f3972c8f9e6cec7834d198691198fe81bdf32c54ee683efda6e0": {
+      "title": "Babylonian square-root approximation",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Formula and output precision are supplied, but initial-guess choice, epsilon lower bound, and open-ended extra-quality criterion need calibration.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "173c75d27daf906d6e9b57f0faf3c63846d71d9ef2926a48cd72819985dccbc5": {
+      "title": "Reverse array and identify peaks",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Direct input, reverse output, strict neighboring-peak definition and focused criteria; endpoints and very small arrays require a shared interpretation; array-size bounds are not specified.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "541c615be21b3f95a9e4d6f00f4e59839cdedf2f032cf494a014bf8902ce4736": {
+      "title": "Reverse array and sum values above x",
+      "question_clarity": "HIGH",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Explicit bounded inputs and two output lines; threshold comparison and reverse traversal align with six focused criteria. No discretionary bonus/penalty criteria. Generic B/C descriptions still need evaluator calibration.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "64b8a3fb8290465629beaf9fe37e9214dc311bd36c9973710404318030f9d4d8": {
+      "title": "Reverse sequence and replace odd values",
+      "question_clarity": "HIGH",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Explicit two-line output and array-size bounds; five focused criteria match the requested transformations. Negative odd integers and unspecified value bounds need common interpretation.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "6b3075bceb94b7759c8ea527f6e9fbcb9fc492675c1ab694dc4d7b6ab5c011ad": {
+      "title": "Increasing/decreasing array function",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Function requirements are explicit but the flattened sample input is unclear and input wording conflicts with the stated positive lower bound. Additional-quality criterion is discretionary.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "78a86cee127675db9147514bc504e99812f15e23655ae9887dcf088c82778da7": {
+      "title": "Selection sort of numbers",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Algorithm steps are explicit, but n=0 is not resolved and placeholder bonus/penalty criteria are unsuitable without a prior categorical policy.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "89c0a7174c2d8ef136bc4dad521a89899ef95a888ec6a8aef47c647bc9c9e4df": {
+      "title": "Reverse and categorize sequence order",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "For n=1 ascending/descending/constant definitions overlap and precedence is not specified; resolve without altering original rubric before annotation.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "9377539959adff5c6e7a22d8c2dd46953ffe47d0e577ceaddae464c2e38a1706": {
+      "title": "Recursive constrained tower counting",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Recurrence, examples and bounded inputs are given; base cases must be derived and the original recursion-only grading instruction needs categorical interpretation, not invented marks.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "a9b30bd43ad29a3e59861e45067d8f6738ced3e93bf402f92e7398a48bdb16f9": {
+      "title": "Merge sort of strings",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Function roles are explicit but the flattened sample layout and reference to unavailable lecture slides reduce stand-alone clarity; preserve the original penalty wording without applying a numerical conversion.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "a9c122036e454846ecd9fdc2836b363ca03b3f2837b58953d58c8c0e295b3f67": {
+      "title": "Recursive jump-path counting",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Rubric expects memoization not explicitly required by the statement; n up to 1000 permits enormous path counts without a numeric-range policy. Resolve before use.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "b0faedb7b54d0919783d8f482344d7d3cf0af1d161c10a93d7a9099e374c9052": {
+      "title": "Reverse integer digits",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Simple question, but the no-array rubric restriction is not explicit in it; arbitrary bonus/penalty placeholders need a policy.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "b1c3ddd004707b04aefaacdf446e00790102584f56ebf6967b617f977399ea63": {
+      "title": "Binary strings with consecutive-one pairs",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "The supplied recurrence needs expert checking against the consecutive-pair definition; bounds and base cases are not fully stated. No correction is inferred.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "c1b5257141f1dab887f852f1825ca9bccc6fc98b864c2e5c2c29d5a53bb53394": {
+      "title": "Selection sort of strings with operation counts",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Clear sort direction and function roles, but output formatting/count conventions and open-ended extra qualities need calibration; lower standard-C++ candidate fraction.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "e5870a365794b5346bcd6c375711046048c26f2d322af5f8225ef5d17d461406": {
+      "title": "Sieve of Eratosthenes",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Algorithm is explicit but below-n versus through-n wording needs boundary clarification; extra-quality criterion is discretionary.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "eafef541f8d66ebfb4f422ac05118dfeac93edde51db6a727c8d8d11a8f495bd": {
+      "title": "Unique prime factors",
+      "question_clarity": "LOW",
+      "rubric_alignment": "CONTRADICTION",
+      "review_notes": "Repeated-divisibility printing instructions can repeat factors despite the unique-factor target; output line wording and sample also differ.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    },
+    "f7deb0fb79e48edc2c121243369da266044c54315267ca5ffde83ef6c6849795": {
+      "title": "Integer palindrome without arrays",
+      "question_clarity": "HIGH",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Question is direct and forbids arrays; broad placeholder bonus/penalty rubric categories prevent immediate stand-alone categorical annotation.",
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading."
+    }
+  }
+}

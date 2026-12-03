@@ -1,0 +1,2951 @@
+{
+  "version": "1.1",
+  "status": "PROPOSED_REVIEW_ONLY",
+  "seed": 20261102,
+  "sampling_method": "rare-marginal-coverage_then_seeded-sha256-fill-v1",
+  "repository": "CodeGraderBench/CodeGraderBench",
+  "dataset_revision": "4d9ffacbeb4dc5a86793b78736b94e0907834d53",
+  "best_problem_sha256": "541c615be21b3f95a9e4d6f00f4e59839cdedf2f032cf494a014bf8902ce4736",
+  "ranking_policy": [
+    "Gate: >=50 strict candidates and complete, single-version original rubric definitions.",
+    "Desk-reviewed rubric/question alignment: CLEAR, REVIEW, CONTRADICTION; then question clarity HIGH, MODERATE, LOW.",
+    "Then standard-C++ candidate fraction, observed/active criterion-label coverage, mean criterion entropy (bits), complete-coverage fraction, fewer conflicting groups, and problem SHA-256 tie-break.",
+    "Pool size above 50 is not a ranking factor. Original categorical labels are never converted to marks."
+  ],
+  "ranked_candidates": [
+    {
+      "problem_sha256": "541c615be21b3f95a9e4d6f00f4e59839cdedf2f032cf494a014bf8902ce4736",
+      "question": "Write a C++ program that performs the following operations:\n1. Input:\n   Accept an integer 'n' representing the size of an array.\n   Accept 'n' integer elements and store them in the array.\n   Accept another integer 'x'.\n\n2. Reverse Printing:\n   Print the array elements in reverse order separated by spaces\n\n3. Sum Calculation:\n   Calculate and display the sum of all elements greater than 'x'\n\n### Input Format\nn\nA1 A2 A3 ... An\nx\n\n### Output Format\nFirst line: elements of the array in reverse order\nSecond line: sum of all elements greater than 'x'\n\n### Constraints\n'1 ≤ n ≤ 1000'\n'-10^6 ≤ A[i], x ≤ 10^6'",
+      "title": "Reverse array and sum values above x",
+      "total_original_rows": 939,
+      "unique_submission_groups": 157,
+      "eligible_submissions": 152,
+      "criteria_count": 6,
+      "original_criterion_names": [
+        "Accepting input",
+        "Calculating sum",
+        "Declaration of variables and array",
+        "Output",
+        "Prints array/vector in reverse",
+        "Traversing of the loop"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Accepting input",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly accepts n, x, and array/vector as input\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Calculating sum",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly keeps accumulating the sum if greater than x\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declaration of variables and array",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly declares the two variables n, x, and array/vector\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Output",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the output\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Prints array/vector in reverse",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the array/vector in reverse order\n",
+              "Rating B": "Some issue. ",
+              "Rating C": "Major issue. \n",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Traversing of the loop",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly traverses the loop n times\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 155,
+      "valid_label_submissions": 157,
+      "complete_rubric_description_submissions": 157,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 154,
+      "row_counts_by_split": {
+        "train": 939
+      },
+      "source_groups_by_split": {
+        "train": 157
+      },
+      "eligible_groups_by_split": {
+        "train": 152
+      },
+      "eligible_label_distribution": {
+        "Accepting input": {
+          "A": 145,
+          "B": 3,
+          "C": 4
+        },
+        "Calculating sum": {
+          "A": 139,
+          "B": 4,
+          "C": 9
+        },
+        "Declaration of variables and array": {
+          "A": 142,
+          "B": 8,
+          "C": 2
+        },
+        "Output": {
+          "A": 133,
+          "B": 11,
+          "C": 8
+        },
+        "Prints array/vector in reverse": {
+          "A": 140,
+          "B": 2,
+          "C": 10
+        },
+        "Traversing of the loop": {
+          "A": 145,
+          "B": 1,
+          "C": 6
+        }
+      },
+      "observed_criterion_label_pairs": 18,
+      "possible_criterion_label_pairs": 18,
+      "mean_criterion_label_entropy_bits": 0.4370835016564451,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "HIGH",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Explicit bounded inputs and two output lines; threshold comparison and reverse traversal align with six focused criteria. No discretionary bonus/penalty criteria. Generic B/C descriptions still need evaluator calibration.",
+      "standard_cpp_fraction": 0.9808917197452229,
+      "complete_coverage_fraction": 0.9872611464968153,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "64b8a3fb8290465629beaf9fe37e9214dc311bd36c9973710404318030f9d4d8",
+      "question": "You are given a sequence of integers. Your task is to reverse the sequence, print it, and then replace all odd numbers in the original sequence with 0 and print the modified sequence.\n\n\n\nYour Task\n\n1. Read an integer N representing the number of elements.\n2. Read N integers into an array/vector.\n3. Print the elements in reverse order.\n4. Traverse the original array and replace every odd number with 0.\n5. Print the updated array after replacement.\n\n\n\nInput Format\n\n- An integer N.\n- N integers representing the elements.\n\n\n\nOutput Format\n\n- First line: Print the array in reverse order with spaces.\n- Second line: Print the modified array where all odd numbers are replaced by 0.\n\nAssumptions on Input\n\n- 1 <= N <= 10^5\n- Elements are integers.",
+      "title": "Reverse sequence and replace odd values",
+      "total_original_rows": 863,
+      "unique_submission_groups": 173,
+      "eligible_submissions": 167,
+      "criteria_count": 5,
+      "original_criterion_names": [
+        "Accepting inputs",
+        "Declaration of variables and array/vector",
+        "Output",
+        "Prints array/vector in reverse",
+        "Replacing odd number by 0"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Accepting inputs",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly accepts n, and array/vector as input\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declaration of variables and array/vector",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly declares the variable n, and array/vector",
+              "Rating B": "Some issue. \n",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Output",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the output\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Prints array/vector in reverse",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the array/vector in reverse order",
+              "Rating B": "Some issue. ",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Replacing odd number by 0",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly writes the logic for replacing odd numbers with zero",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 171,
+      "valid_label_submissions": 173,
+      "complete_rubric_description_submissions": 173,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 168,
+      "row_counts_by_split": {
+        "test": 863
+      },
+      "source_groups_by_split": {
+        "test": 173
+      },
+      "eligible_groups_by_split": {
+        "test": 167
+      },
+      "eligible_label_distribution": {
+        "Accepting inputs": {
+          "A": 163,
+          "B": 3,
+          "C": 1
+        },
+        "Declaration of variables and array/vector": {
+          "A": 162,
+          "B": 5
+        },
+        "Output": {
+          "A": 159,
+          "B": 5,
+          "C": 3
+        },
+        "Prints array/vector in reverse": {
+          "A": 162,
+          "B": 2,
+          "C": 3
+        },
+        "Replacing odd number by 0": {
+          "A": 152,
+          "B": 10,
+          "C": 5
+        }
+      },
+      "observed_criterion_label_pairs": 14,
+      "possible_criterion_label_pairs": 15,
+      "mean_criterion_label_entropy_bits": 0.2882547991966918,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "HIGH",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Explicit two-line output and array-size bounds; five focused criteria match the requested transformations. Negative odd integers and unspecified value bounds need common interpretation.",
+      "standard_cpp_fraction": 0.9710982658959537,
+      "complete_coverage_fraction": 0.9884393063583815,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "173c75d27daf906d6e9b57f0faf3c63846d71d9ef2926a48cd72819985dccbc5",
+      "question": "Write a C++ program that accepts a dynamically sized array and performs the following operations:\n\nInitialization: Accept an integer n denoting the array size, followed by n integer elements.\n\nReverse Traversal: Output the array elements in reverse sequence, space-separated, on a single line.\n\nPeak Detection: Identify all \"peak\" elements within the array. A peak is strictly defined as an element that is greater than both its preceding and succeeding neighbors. Print the 0-based indices of all identified peaks on a new line, separated by spaces. If the array contains no peaks, leave the second line blank.",
+      "title": "Reverse array and identify peaks",
+      "total_original_rows": 889,
+      "unique_submission_groups": 178,
+      "eligible_submissions": 175,
+      "criteria_count": 5,
+      "original_criterion_names": [
+        "Accepting input",
+        "Declaration of variables and array/vector.",
+        "Finding the Peak element",
+        "Output",
+        "Prints array/vector in reverse\n"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Accepting input",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly accepts n, and array/vector as input\n",
+              "Rating B": "Some Issue.",
+              "Rating C": "Major Issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declaration of variables and array/vector.",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly declares the two variables n, and array/vector\n",
+              "Rating B": "Some Issue.",
+              "Rating C": "Major Issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Finding the Peak element",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly writes the logic for peak element\n",
+              "Rating B": "Some Issue.",
+              "Rating C": "Major Issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Output",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the output\n",
+              "Rating B": "Some Issue.",
+              "Rating C": "Major Issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Prints array/vector in reverse\n",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the array/vector in reverse order\n",
+              "Rating B": "Some Issue.",
+              "Rating C": "Major Issue.",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 177,
+      "valid_label_submissions": 178,
+      "complete_rubric_description_submissions": 178,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 176,
+      "row_counts_by_split": {
+        "train": 889
+      },
+      "source_groups_by_split": {
+        "train": 178
+      },
+      "eligible_groups_by_split": {
+        "train": 175
+      },
+      "eligible_label_distribution": {
+        "Accepting input": {
+          "A": 172,
+          "B": 2,
+          "C": 1
+        },
+        "Declaration of variables and array/vector.": {
+          "A": 174,
+          "C": 1
+        },
+        "Finding the Peak element": {
+          "A": 157,
+          "B": 17,
+          "C": 1
+        },
+        "Output": {
+          "A": 169,
+          "B": 4,
+          "C": 2
+        },
+        "Prints array/vector in reverse\n": {
+          "A": 171,
+          "B": 2,
+          "C": 2
+        }
+      },
+      "observed_criterion_label_pairs": 14,
+      "possible_criterion_label_pairs": 15,
+      "mean_criterion_label_entropy_bits": 0.22568718412849056,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Direct input, reverse output, strict neighboring-peak definition and focused criteria; endpoints and very small arrays require a shared interpretation; array-size bounds are not specified.",
+      "standard_cpp_fraction": 0.9887640449438202,
+      "complete_coverage_fraction": 0.9943820224719101,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "9377539959adff5c6e7a22d8c2dd46953ffe47d0e577ceaddae464c2e38a1706",
+      "question": "​\nAssume you are given blocks of size 1, 2 and 3. Write a C++ program to recursively count the number of ways in which a tower of size n can be built with these blocks, such that exactly k of the blocks are of size 1.\n\n \n\nExample: If n = 4 and k = 2, then there are three possible ways in which the tower can be built. If L1, L2, L3 represent the lego blocks of sizes 1, 2, 3 respectively, then the tower of size 4 can be built using the following block arrangements:\n\n \n\nL1, L1, L2\n\nL1, L2, L1\n\nL2, L1, L1\n\n \n\nHINT: If T(n, k) represents the number of ways in which a tower of size n can be built with exactly k 1-sized blocks, then T(n, k) can be recursively written as:\n\n \n\nT(n,k) = T(n-1, k-1) + T(n-2, k) + T(n-3, k)\n\nwhere\n\nT(n-1, k-1) represents the number of ways in which a size 1 block is used first, i.e., the number of ways to build a tower of size (n-1) containing exactly (k-1) blocks of size 1.\nT(n-2, k) represents the number of ways in which a size 2 block is used first, i.e., the number of ways to build a tower of size (n-2) containing exactly k blocks of size 1.\nT(n-3, k) represents the number of ways in which a size 3 block is used first, i.e., the number of ways to build a tower of size (n-3) containing exactly k blocks of size 1.\nUse this recurrence formula to implement the recursive function. Think carefully about the base cases.\n\n \n\nNote: \n\nYou need to solve this question using recursion only. \nSolutions using any other approach will not be considered and any testcases that pass will be negated i.e. will be given a 0. \n \n\nInput Format\n\nA line containing two positive integers n and k, separated by a space\n \n\nOutput Format\n\nAn integer representing the count of valid ways to build a tower.\n \n\nAssumptions on Input\n\nAssume that the value of n entered by the user will be between 1 and 15, both inclusive\nAssume that the value of k entered by the user will be between 1 and 10, both inclusive\nIf it is not possible to construct a tower, return 0.",
+      "title": "Recursive constrained tower counting",
+      "total_original_rows": 596,
+      "unique_submission_groups": 148,
+      "eligible_submissions": 140,
+      "criteria_count": 4,
+      "original_criterion_names": [
+        "Base case Identification",
+        "Calls the funcion from the main and prints the result",
+        "Declarations of variable, taking input, and final output",
+        "Implementation of the Recursive Relationship"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Base case Identification",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly returns 0 or 1 when n or k become 0 or when it is not possible to construct the tower\n",
+              "Rating B": "some issue",
+              "Rating C": "major isssue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Calls the funcion from the main and prints the result",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly calls the function from the main\n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declarations of variable, taking input, and final output",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly declares and reads two integers as input and cout for final output",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Implementation of the Recursive Relationship",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly implements the recursive call as defined in the hint. \n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 148,
+      "valid_label_submissions": 148,
+      "complete_rubric_description_submissions": 148,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 140,
+      "row_counts_by_split": {
+        "test": 596
+      },
+      "source_groups_by_split": {
+        "test": 148
+      },
+      "eligible_groups_by_split": {
+        "test": 140
+      },
+      "eligible_label_distribution": {
+        "Base case Identification": {
+          "A": 63,
+          "B": 46,
+          "C": 31
+        },
+        "Calls the funcion from the main and prints the result": {
+          "A": 124,
+          "B": 5,
+          "C": 11
+        },
+        "Declarations of variable, taking input, and final output": {
+          "A": 127,
+          "B": 7,
+          "C": 6
+        },
+        "Implementation of the Recursive Relationship": {
+          "A": 106,
+          "B": 17,
+          "C": 17
+        }
+      },
+      "observed_criterion_label_pairs": 12,
+      "possible_criterion_label_pairs": 12,
+      "mean_criterion_label_entropy_bits": 0.9309369079922237,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "CLEAR",
+      "review_notes": "Recurrence, examples and bounded inputs are given; base cases must be derived and the original recursion-only grading instruction needs categorical interpretation, not invented marks.",
+      "standard_cpp_fraction": 0.9459459459459459,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "f7deb0fb79e48edc2c121243369da266044c54315267ca5ffde83ef6c6849795",
+      "question": "Write a C++ program that takes a positive integer as input from the user and determines whether or not it is a palindrome. The program should print 1 if the number is a palindrome, otherwise print 0. The input number should be greater than 0 and should not begin with 0. The program should not use arrays.",
+      "title": "Integer palindrome without arrays",
+      "total_original_rows": 1535,
+      "unique_submission_groups": 137,
+      "eligible_submissions": 86,
+      "criteria_count": 11,
+      "original_criterion_names": [
+        "Are the digits being correctly updated and utilised to calculate the number's reverse",
+        "Array usage",
+        "Is calculated reverse of the number correctly compared with the original number",
+        "Is each digit of the original number correctly extracted",
+        "Is the loop iterated correctly for updating all digits of the number to the final number",
+        "Overall program correctness",
+        "Placeholder for extra marks to be given for any reason",
+        "Placeholder for penalty to be given for any reason",
+        "Quality and number of Comments",
+        "Quality of variable names",
+        "Reading Input datatype"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Are the digits being correctly updated and utilised to calculate the number's reverse",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "The digits from last to first digit of the number are correctly added to the reversed number",
+              "Rating B": "The update of the number's reverse isn't done correctly",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Array usage",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "No arrays used",
+              "Rating B": "Arrays used",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is calculated reverse of the number correctly compared with the original number",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Comparison operation written Correctly.",
+              "Rating B": "Comparison not done or wrongly done.",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is each digit of the original number correctly extracted",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Each digit is correctly extracted using modulo 10",
+              "Rating B": "The digits are neither extracted correctly nor stored in the reverse fashion",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is the loop iterated correctly for updating all digits of the number to the final number",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correct while or for loop which runs till the correct reversal happens and then terminates",
+              "Rating B": "Wrong loop which runs for an incorrect number of times causing a different final number",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Overall program correctness",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "\"Common requirements  of a Program are correct - i.e.\n \n- header (includes, using namespace, etc)\n- main syntax\n- variables declaration\n- overall syntax\"",
+              "Rating B": "Problems are present in the code(eg: printing unnecessary strings, missing semicolons & braces, wrong/missing declarations, wrong header files)",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for extra marks to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Modularity, Extra Functions Defined, some corrective marks for failed testcases",
+              "Rating B": "No reason for extra marks",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for penalty to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Maximum penalty",
+              "Rating B": "no penalty",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of Comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented and Formatted",
+              "Rating B": "Ok Commented or Ok Formatted",
+              "Rating C": "Poor Comments and Formatting",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good variable names",
+              "Rating B": "Ok Variable Names",
+              "Rating C": "Poor Variable Names",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Reading Input datatype",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correctly Reads an integer as input",
+              "Rating B": "Fails To Read Input or reads a different datatype",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 136,
+      "valid_label_submissions": 137,
+      "complete_rubric_description_submissions": 137,
+      "conflicting_criterion_submissions": 1,
+      "standard_cpp_candidates": 88,
+      "row_counts_by_split": {
+        "test": 1535
+      },
+      "source_groups_by_split": {
+        "test": 137
+      },
+      "eligible_groups_by_split": {
+        "test": 86
+      },
+      "eligible_label_distribution": {
+        "Are the digits being correctly updated and utilised to calculate the number's reverse": {
+          "A": 38,
+          "B": 48
+        },
+        "Array usage": {
+          "A": 84,
+          "B": 2
+        },
+        "Is calculated reverse of the number correctly compared with the original number": {
+          "A": 56,
+          "B": 30
+        },
+        "Is each digit of the original number correctly extracted": {
+          "A": 55,
+          "B": 31
+        },
+        "Is the loop iterated correctly for updating all digits of the number to the final number": {
+          "A": 50,
+          "B": 36
+        },
+        "Overall program correctness": {
+          "A": 82,
+          "B": 4
+        },
+        "Placeholder for extra marks to be given for any reason": {
+          "A": 1,
+          "B": 85
+        },
+        "Placeholder for penalty to be given for any reason": {
+          "A": 15,
+          "B": 71
+        },
+        "Quality and number of Comments": {
+          "A": 4,
+          "B": 33,
+          "C": 49
+        },
+        "Quality of variable names": {
+          "A": 12,
+          "B": 40,
+          "C": 34
+        },
+        "Reading Input datatype": {
+          "A": 83,
+          "B": 3
+        }
+      },
+      "observed_criterion_label_pairs": 24,
+      "possible_criterion_label_pairs": 24,
+      "mean_criterion_label_entropy_bits": 0.7175650302313602,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "HIGH",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Question is direct and forbids arrays; broad placeholder bonus/penalty rubric categories prevent immediate stand-alone categorical annotation.",
+      "standard_cpp_fraction": 0.6423357664233577,
+      "complete_coverage_fraction": 0.9927007299270073,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "0b10b14c9810f3972c8f9e6cec7834d198691198fe81bdf32c54ee683efda6e0",
+      "question": "An iterative method, called the Babylonian method, for finding square roots, was known to the ancient Babylonians (1500 BC) and Greeks (100 AD) long before Newton invented his general procedure. Here's how it works. Suppose you are given any positive number S. To find the square root of S, do the following: Make an initial guess. Guess any positive number x0.Improve the guess. Apply the formula x1 = (x0 + S / x0) / 2. The number x1 is a better approximation to sqrt(S).Iterate until convergence. Apply the formula xn+1 = (xn + S / xn) / 2 until the process converges. Convergence is achieved when the absolute difference between xn+1  and xn falls below some user specified epsilon.Your job is to write a C++ program containing a function that determines the approximate square root of the number S (taken as input) up to some desired precision epsilon. To get credit, you must write a function.\n\nInput Format - S should be greater than 0. Epsilon should be small in value. \nOutput Format - Print the value of the square root up to 5 decimal places.  \n\nConstraints\nS > 0, \nepsilon <= 0.01.",
+      "title": "Babylonian square-root approximation",
+      "total_original_rows": 903,
+      "unique_submission_groups": 181,
+      "eligible_submissions": 156,
+      "criteria_count": 5,
+      "original_criterion_names": [
+        "Quality and number of comments",
+        "Quality of variable names",
+        "Use of function beyond what was instructed or any other nice quality.",
+        "Whether babylonian method is correctly implemented",
+        "Whether babylonian method is implemented in a function"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Quality and number of comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented",
+              "Rating B": "Ok Commented",
+              "Rating C": "Poor or no comments",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good Variable Names",
+              "Rating B": "Ok variable names",
+              "Rating C": "Poor Variable Names",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Use of function beyond what was instructed or any other nice quality.",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Some extra nice qualities",
+              "Rating B": "Nothing Extra",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Whether babylonian method is correctly implemented",
+          "variants": [
+            {
+              "No of Ratings": 4,
+              "Rating A": "fully correct",
+              "Rating B": "Almost correct",
+              "Rating C": "tried in right somewhat direction",
+              "Rating D": "totally wrong"
+            }
+          ]
+        },
+        {
+          "criterion": "Whether babylonian method is implemented in a function",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Separate function is used and function signature is correct",
+              "Rating B": "Separate function is used but function signature is not correct",
+              "Rating C": "totally wrong",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 179,
+      "valid_label_submissions": 181,
+      "complete_rubric_description_submissions": 181,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 158,
+      "row_counts_by_split": {
+        "test": 903
+      },
+      "source_groups_by_split": {
+        "test": 181
+      },
+      "eligible_groups_by_split": {
+        "test": 156
+      },
+      "eligible_label_distribution": {
+        "Quality and number of comments": {
+          "B": 1,
+          "C": 155
+        },
+        "Quality of variable names": {
+          "A": 87,
+          "B": 49,
+          "C": 20
+        },
+        "Use of function beyond what was instructed or any other nice quality.": {
+          "A": 25,
+          "B": 131
+        },
+        "Whether babylonian method is correctly implemented": {
+          "A": 98,
+          "B": 37,
+          "C": 13,
+          "D": 8
+        },
+        "Whether babylonian method is implemented in a function": {
+          "A": 114,
+          "B": 18,
+          "C": 24
+        }
+      },
+      "observed_criterion_label_pairs": 14,
+      "possible_criterion_label_pairs": 15,
+      "mean_criterion_label_entropy_bits": 0.9206409414174299,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Formula and output precision are supplied, but initial-guess choice, epsilon lower bound, and open-ended extra-quality criterion need calibration.",
+      "standard_cpp_fraction": 0.8729281767955801,
+      "complete_coverage_fraction": 0.988950276243094,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "b0faedb7b54d0919783d8f482344d7d3cf0af1d161c10a93d7a9099e374c9052",
+      "question": "Write a C++ program that takes a positive integer n as input from the user and prints a number m whose digits are in reverse order as compared to n. If the number ends in one or more zeroes, then those zeroes should be ignored while printing the reverse.",
+      "title": "Reverse integer digits",
+      "total_original_rows": 1958,
+      "unique_submission_groups": 177,
+      "eligible_submissions": 151,
+      "criteria_count": 11,
+      "original_criterion_names": [
+        "Are digits being correctly updated and utilised to calculate the number's reverse",
+        "Array usage",
+        "Is each digit of the original number correctly extracted",
+        "Is the loop iterated correctly for updating all digits of the number to the final number",
+        "Overall program correctness",
+        "Placeholder for extra marks to be given for any reason",
+        "Placeholder for penalty to be given for any reason",
+        "Quality and number of Comments",
+        "Quality of variable names",
+        "Reading Input datatype",
+        "Storing the reverse of number in a variable"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Are digits being correctly updated and utilised to calculate the number's reverse",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "The digits from last to first digit of the number are correctly added to the reversed number",
+              "Rating B": "The update of the number's reverse isn't happening correctly",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Array usage",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "No arrays used",
+              "Rating B": "Arrays used",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is each digit of the original number correctly extracted",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Each digit is correctly extracted using modulo 10",
+              "Rating B": "The digits are neither extracted correctly nor stored in the reverse fashion",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is the loop iterated correctly for updating all digits of the number to the final number",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correct while or for loop which runs till the correct reversal happens and then terminates",
+              "Rating B": "Wrong loop which runs for an incorrect number of times causing a different final number",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Overall program correctness",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "\"Common requirements  of a Program are correct - i.e.\n \n- header (includes, using namespace, etc)\n- main syntax\n- variables declaration\n- overall syntax\"",
+              "Rating B": "Problems are present in the code(eg: printing unnecessary strings, missing semicolons & braces, wrong/missing declarations, wrong header files)",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for extra marks to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Modularity, Extra Functions Defined, some corrective marks for failed testcases",
+              "Rating B": "No reason for extra marks",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for penalty to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Maximum penalty",
+              "Rating B": "no penalty",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of Comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented and Formatted",
+              "Rating B": "Ok Commented or Ok Formatted",
+              "Rating C": "Poor Comments and Formatting",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good variable names",
+              "Rating B": "Ok variable names",
+              "Rating C": "Poor Variable Names",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Reading Input datatype",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correctly Reads an integer as input",
+              "Rating B": "Fails To Read Input or reads a different datatype",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Storing the reverse of number in a variable",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correct output stored",
+              "Rating B": "No output or wrong output stored",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 177,
+      "valid_label_submissions": 177,
+      "complete_rubric_description_submissions": 177,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 151,
+      "row_counts_by_split": {
+        "test": 1958
+      },
+      "source_groups_by_split": {
+        "test": 177
+      },
+      "eligible_groups_by_split": {
+        "test": 151
+      },
+      "eligible_label_distribution": {
+        "Are digits being correctly updated and utilised to calculate the number's reverse": {
+          "A": 115,
+          "B": 36
+        },
+        "Array usage": {
+          "A": 151
+        },
+        "Is each digit of the original number correctly extracted": {
+          "A": 130,
+          "B": 21
+        },
+        "Is the loop iterated correctly for updating all digits of the number to the final number": {
+          "A": 136,
+          "B": 15
+        },
+        "Overall program correctness": {
+          "A": 150,
+          "B": 1
+        },
+        "Placeholder for extra marks to be given for any reason": {
+          "A": 4,
+          "B": 147
+        },
+        "Placeholder for penalty to be given for any reason": {
+          "A": 6,
+          "B": 145
+        },
+        "Quality and number of Comments": {
+          "A": 5,
+          "B": 68,
+          "C": 78
+        },
+        "Quality of variable names": {
+          "A": 60,
+          "B": 56,
+          "C": 35
+        },
+        "Reading Input datatype": {
+          "A": 149,
+          "B": 2
+        },
+        "Storing the reverse of number in a variable": {
+          "A": 108,
+          "B": 43
+        }
+      },
+      "observed_criterion_label_pairs": 23,
+      "possible_criterion_label_pairs": 24,
+      "mean_criterion_label_entropy_bits": 0.5456017063708987,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Simple question, but the no-array rubric restriction is not explicit in it; arbitrary bonus/penalty placeholders need a policy.",
+      "standard_cpp_fraction": 0.8531073446327684,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "e5870a365794b5346bcd6c375711046048c26f2d322af5f8225ef5d17d461406",
+      "question": "Write a C++ program to find all prime numbers from 2 to n (n taken as input from the user) following the procedure given below:Create an array of consecutive integers from 2 through n: (2, 3, 4, ..., n).Initially, let p equal 2, the smallest prime number. Enumerate the multiples of p by counting in increments of p from 2p to n, and mark them in the array as non-prime (these will be 2p, 3p, 4p, ...; the p itself should not be marked). Find the smallest number in the array greater than p that is not marked. If there was no such number, stop. Otherwise, let p now be equal to this new number (which will be the next prime number), and repeat from step 3.When the algorithm terminates, the numbers remaining not marked in the array are all the primes below n. Your program should print out all prime numbers from 2 to n. You do not need to use functions in this task (you may if you wish to). \n\nInput Format - Integer n.\nOutput Format - Print out the prime numbers with a space in between. After every five prime numbers print a newline character for ease of reading. \n\nConstraints\nn >= 2 and n <= 500",
+      "title": "Sieve of Eratosthenes",
+      "total_original_rows": 1085,
+      "unique_submission_groups": 155,
+      "eligible_submissions": 123,
+      "criteria_count": 7,
+      "original_criterion_names": [
+        "Advance p to the non-marked number.",
+        "Comments",
+        "Creation of array of consecutive integers",
+        "Eg Use of functions beyond what was instructed or any other nice quality",
+        "Multiples of p marked in array as non-prime",
+        "Output the non-marked numbers as prime",
+        "Variable Names"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Advance p to the non-marked number.",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "correctly advanced p",
+              "Rating B": "not correctly advanced",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented",
+              "Rating B": "Ok Commented",
+              "Rating C": "Poor or No Comments",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Creation of array of consecutive integers",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correctly Done",
+              "Rating B": "Not done",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Eg Use of functions beyond what was instructed or any other nice quality",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Some extra nice qualities",
+              "Rating B": "Nothing extra.",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Multiples of p marked in array as non-prime",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "correctly marked",
+              "Rating B": "not correctly marked",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Output the non-marked numbers as prime",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "correctly printed",
+              "Rating B": "not printed",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Variable Names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good Variable Names",
+              "Rating B": "Ok Variable Names",
+              "Rating C": "Poor variable names",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 155,
+      "valid_label_submissions": 155,
+      "complete_rubric_description_submissions": 155,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 123,
+      "row_counts_by_split": {
+        "test": 1085
+      },
+      "source_groups_by_split": {
+        "test": 155
+      },
+      "eligible_groups_by_split": {
+        "test": 123
+      },
+      "eligible_label_distribution": {
+        "Advance p to the non-marked number.": {
+          "A": 70,
+          "B": 53
+        },
+        "Comments": {
+          "A": 1,
+          "B": 8,
+          "C": 114
+        },
+        "Creation of array of consecutive integers": {
+          "A": 99,
+          "B": 24
+        },
+        "Eg Use of functions beyond what was instructed or any other nice quality": {
+          "A": 28,
+          "B": 95
+        },
+        "Multiples of p marked in array as non-prime": {
+          "A": 81,
+          "B": 42
+        },
+        "Output the non-marked numbers as prime": {
+          "A": 76,
+          "B": 47
+        },
+        "Variable Names": {
+          "A": 11,
+          "B": 90,
+          "C": 22
+        }
+      },
+      "observed_criterion_label_pairs": 16,
+      "possible_criterion_label_pairs": 16,
+      "mean_criterion_label_entropy_bits": 0.8368140941514984,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Algorithm is explicit but below-n versus through-n wording needs boundary clarification; extra-quality criterion is discretionary.",
+      "standard_cpp_fraction": 0.7935483870967742,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "a9b30bd43ad29a3e59861e45067d8f6738ced3e93bf402f92e7398a48bdb16f9",
+      "question": "Write a C++ program to collect a positive integer n from the user, and then collect n character strings from the user (containing only lower case alphabets and no other characters, not even spaces). The strings need not be of equal length but the maximum length of any string should be 11. The strings should be stored in an appropriate 2D array. Your program should then include the following:\n\nA function string_compare which takes two strings as input and returns 1 if the first string appears before the second string in alphabetical order, -1 if the second string appears before the first in alphabetical order, and 0 if the two strings are equal to each other. Do not use the inbuilt strcmp function.\nA function string_sort which sorts the character strings using the mergesort algorithm taught in class. You are recommended to write a recursive implementation. You will automatically lose 50% of the marks for this program if you implemented the sorting within main.\nYour program should then print out the strings in sorted alphabetical order, starting from the first to the last. Feel free to refer to the lecture slides for help.\n\nInput Format\ninteger n, and a set of n character strings\n\n\nOutput Format\nPrint out the strings in the suggested order, one string on a new line\n\n\nConstraints\nn is a positive integer, n <= 15\nFor ease of display of the output, the maximum length of any of the strings should be 11, excluding the NULL character\nThe character strings should contain only lower case alphabets\n\n\nSample input and output\n\n\n\n\nInput\n\nOutput\n\n4\n\nzebra\n\nlion\n\ntiger\n\nmonkey\n\n\n\nlion\n\nmonkey\n\ntiger\n\nzebra\n\n\n\n\n\n\n\nNote:  \n\nDo not write any C++ statements for printing general messages. For example, the following should NOT be present in your program: \ncout << \"Enter a number:\",  \ncout << \"The computed answer is\", etc.  \n\n\ncout should be used to print only the computed final output. In addition, do not print unnecessary spaces unless specified in the program.",
+      "title": "Merge sort of strings",
+      "total_original_rows": 1310,
+      "unique_submission_groups": 131,
+      "eligible_submissions": 103,
+      "criteria_count": 10,
+      "original_criterion_names": [
+        "Comparison operation is done in separate function?",
+        "Is string_compare implemented correctly",
+        "Merge sort algorithm",
+        "Overall program correctness",
+        "Placeholder for extra marks to be given for any reason",
+        "Placeholder for penalty to be given for any reason",
+        "Quality and number of Comments",
+        "Quality of variable names",
+        "Reading & storing Input",
+        "Sorting implementation is done in separate function?"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Comparison operation is done in separate function?",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Implemented in a separate function",
+              "Rating B": "Not implemented at all or implemented separately in either sorting function or main function",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is string_compare implemented correctly",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "-1, +1 and 0 are correctly returned for their respective comparisons",
+              "Rating B": "Atleast one of -1, +1 and 0 are correctly returned for their respective comparisons but not all three",
+              "Rating C": "None of -1, +1 and 0 are correctly returned for their respective comparisons or if the code used strcmp function",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Merge sort algorithm",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Fully correct algorithm with correct division of arrays and sub-arrays, sorting and then merging the sub-arrays in merge sort",
+              "Rating B": "Almost correct with error in one or two of division of arrays and sub-arrays, sorting and then merging the sub-arrays in merge sort",
+              "Rating C": "Different sorting algorithm is used or no sorting algorithm is used",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Overall program correctness",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "\"Common requirements  of a Program are correct - i.e.\n \n- header (includes, using namespace, etc)\n- main syntax\n- variables declaration\n- overall syntax\"",
+              "Rating B": "Problems are present in the code(eg: printing unnecessary strings, missing semicolons & braces, wrong/missing declarations, wrong header files)",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for extra marks to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Implemented merge sort recursively, Modularity, Extra Functions Defined, some corrective marks for failed testcases",
+              "Rating B": "No reason for extra marks",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for penalty to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Maximum penalty",
+              "Rating B": "no penalty",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of Comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented and Formatted",
+              "Rating B": "Ok Commented or Ok Formatted",
+              "Rating C": "Poor Comments and Formatting",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good variable names",
+              "Rating B": "Ok Variable Names",
+              "Rating C": "Poor Variable Names",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Reading & storing Input",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly Stores inputs in an appropriate 2D array accounting for max length of 11 for a string & Reads Inputs",
+              "Rating B": "Doesn't store input correctly in a 2D array but reading input is correct",
+              "Rating C": "Fails To Read Input strings correctly",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Sorting implementation is done in separate function?",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Implemented in a separate function",
+              "Rating B": "Not implemented at all or implemented in main function",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 131,
+      "valid_label_submissions": 131,
+      "complete_rubric_description_submissions": 131,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 103,
+      "row_counts_by_split": {
+        "test": 1310
+      },
+      "source_groups_by_split": {
+        "test": 131
+      },
+      "eligible_groups_by_split": {
+        "test": 103
+      },
+      "eligible_label_distribution": {
+        "Comparison operation is done in separate function?": {
+          "A": 91,
+          "B": 12
+        },
+        "Is string_compare implemented correctly": {
+          "A": 54,
+          "B": 36,
+          "C": 13
+        },
+        "Merge sort algorithm": {
+          "A": 28,
+          "B": 43,
+          "C": 32
+        },
+        "Overall program correctness": {
+          "A": 90,
+          "B": 13
+        },
+        "Placeholder for extra marks to be given for any reason": {
+          "A": 52,
+          "B": 51
+        },
+        "Placeholder for penalty to be given for any reason": {
+          "A": 3,
+          "B": 100
+        },
+        "Quality and number of Comments": {
+          "A": 7,
+          "B": 68,
+          "C": 28
+        },
+        "Quality of variable names": {
+          "A": 44,
+          "B": 42,
+          "C": 17
+        },
+        "Reading & storing Input": {
+          "A": 60,
+          "B": 11,
+          "C": 32
+        },
+        "Sorting implementation is done in separate function?": {
+          "A": 85,
+          "B": 18
+        }
+      },
+      "observed_criterion_label_pairs": 25,
+      "possible_criterion_label_pairs": 25,
+      "mean_criterion_label_entropy_bits": 0.9854434056255691,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Function roles are explicit but the flattened sample layout and reference to unavailable lecture slides reduce stand-alone clarity; preserve the original penalty wording without applying a numerical conversion.",
+      "standard_cpp_fraction": 0.7862595419847328,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "78a86cee127675db9147514bc504e99812f15e23655ae9887dcf088c82778da7",
+      "question": "Write a C++ program to sort an array A of n numbers strictly using the given algorithm:\n\n1. Find the minimum element in the array.\n2. Swap the minimum element with the first element of the array.\n3. Find the minimum element in the remaining array.\n4. Swap the minimum element with the second element of the array.\n5. Repeat steps 3 and 4 until the entire array is sorted.\n\nConstraints:\n\n* n < 25\n\nInput Format:\n\n* Non-negative integer n\n* Array A of n elements\n\nOutput Format:\n\n* Print the sorted array with a space between adjacent elements.",
+      "title": "Selection sort of numbers",
+      "total_original_rows": 1540,
+      "unique_submission_groups": 140,
+      "eligible_submissions": 95,
+      "criteria_count": 11,
+      "original_criterion_names": [
+        "Correctness of finding element with minimum value initially",
+        "Correctness of finding index of initial minimum value",
+        "Correctness of loop for iteratively finding minimum elements of sub-array",
+        "Correctness of loop for iteratively swapping elements of sub-array with the minimum elements",
+        "Correctness of swapping minimum value and first element of array",
+        "Overall program correctness",
+        "Placeholder for extra marks to be given for any reason",
+        "Placeholder for penalty to be given for any reason",
+        "Quality and number of Comments",
+        "Quality of variable names",
+        "Reading Input"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Correctness of finding element with minimum value initially",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correctly calculated",
+              "Rating B": "Minimum value calculated is wrong",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Correctness of finding index of initial minimum value",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correct index is calculated",
+              "Rating B": "Index calculated is wrong",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Correctness of loop for iteratively finding minimum elements of sub-array",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "The loop traverses through the array correctly finding all the minimum elements correctly",
+              "Rating B": "Partially correct loop for traversing through the array to find the minimum elements",
+              "Rating C": "No loop or Totally wrong loop for traversing through the array",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Correctness of loop for iteratively swapping elements of sub-array with the minimum elements",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "The loop traverses through the array correctly swapping all the minimum elements with the first index",
+              "Rating B": "Partially correct loop for traversing through the array to swap all the minimum elements with the first index",
+              "Rating C": "No loop or Totally wrong loop for traversing through the array",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Correctness of swapping minimum value and first element of array",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Swapping is correct",
+              "Rating B": "Wrong swapping",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Overall program correctness",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "\"Common requirements  of a Program are correct - i.e.\n \n- header (includes, using namespace, etc)\n- main syntax\n- variables declaration\n- overall syntax\"",
+              "Rating B": "Problems are present in the code(eg: printing unnecessary strings, missing semicolons & braces, wrong/missing declarations, wrong header files)",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for extra marks to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Modularity, Extra Functions Defined, some corrective marks for failed testcases",
+              "Rating B": "No reason for extra marks",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Placeholder for penalty to be given for any reason",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Maximum penalty",
+              "Rating B": "no penalty",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of Comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented and Formatted",
+              "Rating B": "Ok Commented or Ok Formatted",
+              "Rating C": "Poor Comments and Formatting",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good variable names",
+              "Rating B": "Ok Variable Names",
+              "Rating C": "Poor Variable Names",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Reading Input",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correctly Reads Inputs",
+              "Rating B": "Fails To Read Input",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 140,
+      "valid_label_submissions": 140,
+      "complete_rubric_description_submissions": 140,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 95,
+      "row_counts_by_split": {
+        "test": 1540
+      },
+      "source_groups_by_split": {
+        "test": 140
+      },
+      "eligible_groups_by_split": {
+        "test": 95
+      },
+      "eligible_label_distribution": {
+        "Correctness of finding element with minimum value initially": {
+          "A": 42,
+          "B": 53
+        },
+        "Correctness of finding index of initial minimum value": {
+          "A": 45,
+          "B": 50
+        },
+        "Correctness of loop for iteratively finding minimum elements of sub-array": {
+          "A": 33,
+          "B": 17,
+          "C": 45
+        },
+        "Correctness of loop for iteratively swapping elements of sub-array with the minimum elements": {
+          "A": 32,
+          "B": 41,
+          "C": 22
+        },
+        "Correctness of swapping minimum value and first element of array": {
+          "A": 41,
+          "B": 54
+        },
+        "Overall program correctness": {
+          "A": 83,
+          "B": 12
+        },
+        "Placeholder for extra marks to be given for any reason": {
+          "A": 15,
+          "B": 80
+        },
+        "Placeholder for penalty to be given for any reason": {
+          "A": 27,
+          "B": 68
+        },
+        "Quality and number of Comments": {
+          "A": 3,
+          "B": 57,
+          "C": 35
+        },
+        "Quality of variable names": {
+          "A": 7,
+          "B": 68,
+          "C": 20
+        },
+        "Reading Input": {
+          "A": 89,
+          "B": 6
+        }
+      },
+      "observed_criterion_label_pairs": 26,
+      "possible_criterion_label_pairs": 26,
+      "mean_criterion_label_entropy_bits": 0.9639836252958095,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Algorithm steps are explicit, but n=0 is not resolved and placeholder bonus/penalty criteria are unsuitable without a prior categorical policy.",
+      "standard_cpp_fraction": 0.6785714285714286,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "c1b5257141f1dab887f852f1825ca9bccc6fc98b864c2e5c2c29d5a53bb53394",
+      "question": "Write a C++ program to collect a positive integer n from the user, and then collect n character strings from the user (containing only lower case alphabets and no other characters, not even spaces). The strings need not be of equal length but the maximum length of any string should be 11. The strings should be stored in an appropriate 2D array. Your program should then include the following:\n\n1. A function string_compare which takes two strings as input and returns 1 if the first string appears before the second string in alphabetical order, -1 if the second string appears before the first in alphabetical order, and 0 if the two strings are equal to each other. \n\n2. A function string_sort which sorts the character strings in reverse alphabetical order using the selection-sort algorithm.\n\nYour program should also print the number of string_compare operations (i.e. how many times the string_compare routine was called) and the number of string swaps performed. \n\nConstraints\nn is a positive integer, n < 15\n\nThe maximum length of any of the strings should be 11, excluding the NULL character\n\nThe character strings should contain only lower case alphabets",
+      "title": "Selection sort of strings with operation counts",
+      "total_original_rows": 558,
+      "unique_submission_groups": 93,
+      "eligible_submissions": 59,
+      "criteria_count": 6,
+      "original_criterion_names": [
+        "Eg Use of functions beyond what was instructed or any other nice quality",
+        "Quality and number of comments",
+        "Quality of variable names",
+        "Sort is implemented in function string_sort.",
+        "Sorting algorithm implemented is selection sort.",
+        "string_compare implementation"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Eg Use of functions beyond what was instructed or any other nice quality",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Some extra nice qualities",
+              "Rating B": "Nothing Extra",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented",
+              "Rating B": "Ok Commented",
+              "Rating C": "Poor or No Comments",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good Variable Names",
+              "Rating B": "Ok Variable Names",
+              "Rating C": "Poor Naming of variables.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Sort is implemented in function string_sort.",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "If implemented in function",
+              "Rating B": "If not implemented in function.",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Sorting algorithm implemented is selection sort.",
+          "variants": [
+            {
+              "No of Ratings": 4,
+              "Rating A": "Fully Correct",
+              "Rating B": "Almost Correct",
+              "Rating C": "Tried something in somewhat right direction. (eg different sorting algo)",
+              "Rating D": "Code not there or totally wrong"
+            }
+          ]
+        },
+        {
+          "criterion": "string_compare implementation",
+          "variants": [
+            {
+              "No of Ratings": 4,
+              "Rating A": "Fully Correct",
+              "Rating B": "Almost Correct",
+              "Rating C": "Tried something in somewhat right direction",
+              "Rating D": "Code not there or totally wrong"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 93,
+      "valid_label_submissions": 93,
+      "complete_rubric_description_submissions": 93,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 59,
+      "row_counts_by_split": {
+        "test": 558
+      },
+      "source_groups_by_split": {
+        "test": 93
+      },
+      "eligible_groups_by_split": {
+        "test": 59
+      },
+      "eligible_label_distribution": {
+        "Eg Use of functions beyond what was instructed or any other nice quality": {
+          "A": 3,
+          "B": 56
+        },
+        "Quality and number of comments": {
+          "A": 1,
+          "C": 58
+        },
+        "Quality of variable names": {
+          "A": 8,
+          "B": 21,
+          "C": 30
+        },
+        "Sort is implemented in function string_sort.": {
+          "A": 31,
+          "B": 28
+        },
+        "Sorting algorithm implemented is selection sort.": {
+          "A": 8,
+          "B": 7,
+          "C": 12,
+          "D": 32
+        },
+        "string_compare implementation": {
+          "A": 20,
+          "B": 24,
+          "C": 2,
+          "D": 13
+        }
+      },
+      "observed_criterion_label_pairs": 17,
+      "possible_criterion_label_pairs": 18,
+      "mean_criterion_label_entropy_bits": 1.0390964935568967,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "MODERATE",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Clear sort direction and function roles, but output formatting/count conventions and open-ended extra qualities need calibration; lower standard-C++ candidate fraction.",
+      "standard_cpp_fraction": 0.6344086021505376,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "89c0a7174c2d8ef136bc4dad521a89899ef95a888ec6a8aef47c647bc9c9e4df",
+      "question": "You are given a sequence of integers. Your task is to analyze the order of the elements in the sequence, print the sequence in reverse order, and determine the category of the sequence based on how the elements are arranged.\n\n\n\nCategories\n\nAfter reading the sequence, determine which of the following categories it belongs to:\n\nA - Ascending Order  \n   All elements are in strictly increasing order.\n\nD - Descending Order  \n   All elements are in strictly decreasing order.\n\nB - Constant Order  \n   All elements are equal.\n\nN - None  \n   The sequence does not belong to any of the above categories.\n\n\n\nYour Task\n\n1. Read an integer n representing the number of elements.\n2. Read n integers into an array or vector.\n3. Print the elements in reverse order.\n4. Traverse the array to determine its category:\n   - If every next element is greater than the previous, it is Ascending (A).\n   - If every next element is smaller than the previous, it is Descending (D).\n   - If all elements are equal, it is Constant (B).\n   - Otherwise, it is None (N).\n5. Print the corresponding category character after printing the reversed array.\n\n\n\nInput Format\n\n- An integer n.\n- n integers representing the elements of the array.\n\n\n\nOutput Format\n\n- First, print the array in reverse order with spaces.\n- Then print a single character on a new line representing the category:\n  A, D, B, or N.\n\n\nAssumptions on Input\n\n- 1 <= n <= 10^5\n- Elements are integers.",
+      "title": "Reverse and categorize sequence order",
+      "total_original_rows": 1386,
+      "unique_submission_groups": 155,
+      "eligible_submissions": 145,
+      "criteria_count": 9,
+      "original_criterion_names": [
+        "Accepting input\n",
+        "Declaration of  array size and array",
+        "Determining Category Constant Values",
+        "Determining category\nAscending order",
+        "Determining category\nDescending order",
+        "Determining category none",
+        "Output",
+        "Prints array/vector in reverse\n",
+        "Traversing of the loop"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Accepting input\n",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly accepts array size and array/vector as input",
+              "Rating B": "Some issue.",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declaration of  array size and array",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly declares the flag variables, array/vector size and array/vector",
+              "Rating B": "Some issue. \n",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Determining Category Constant Values",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly classifies the array as constant",
+              "Rating B": "Some issue.",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Determining category\nAscending order",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly classifies the array as ascending\n",
+              "Rating B": "Some issue.",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Determining category\nDescending order",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly classifies the array as descending",
+              "Rating B": "Some issue.",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Determining category none",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly classifies the array as none of the above",
+              "Rating B": "Some issue. ",
+              "Rating C": "Major issue. \n",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Output",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Correctly prints the output",
+              "Rating B": "Some Issue",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Prints array/vector in reverse\n",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the array/vector in reverse order\n",
+              "Rating B": "Some issue. ",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Traversing of the loop",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly traverses the loop n times",
+              "Rating B": "Some issue.",
+              "Rating C": "Major issue.",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 151,
+      "valid_label_submissions": 155,
+      "complete_rubric_description_submissions": 155,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 147,
+      "row_counts_by_split": {
+        "test": 1386
+      },
+      "source_groups_by_split": {
+        "test": 155
+      },
+      "eligible_groups_by_split": {
+        "test": 145
+      },
+      "eligible_label_distribution": {
+        "Accepting input\n": {
+          "A": 133,
+          "B": 10,
+          "C": 2
+        },
+        "Declaration of  array size and array": {
+          "A": 129,
+          "B": 15,
+          "C": 1
+        },
+        "Determining Category Constant Values": {
+          "A": 84,
+          "B": 23,
+          "C": 38
+        },
+        "Determining category\nAscending order": {
+          "A": 92,
+          "B": 18,
+          "C": 35
+        },
+        "Determining category\nDescending order": {
+          "A": 92,
+          "B": 16,
+          "C": 37
+        },
+        "Determining category none": {
+          "A": 93,
+          "B": 14,
+          "C": 38
+        },
+        "Output": {
+          "A": 89,
+          "B": 56
+        },
+        "Prints array/vector in reverse\n": {
+          "A": 119,
+          "B": 11,
+          "C": 15
+        },
+        "Traversing of the loop": {
+          "A": 131,
+          "B": 7,
+          "C": 7
+        }
+      },
+      "observed_criterion_label_pairs": 26,
+      "possible_criterion_label_pairs": 26,
+      "mean_criterion_label_entropy_bits": 0.9508286138796238,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "For n=1 ascending/descending/constant definitions overlap and precedence is not specified; resolve without altering original rubric before annotation.",
+      "standard_cpp_fraction": 0.9483870967741935,
+      "complete_coverage_fraction": 0.9741935483870968,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "b1c3ddd004707b04aefaacdf446e00790102584f56ebf6967b617f977399ea63",
+      "question": "Write a C++ program to count the number of binary strings (strings containing only '0' and '1') of length 'n' that contain exactly 'k' pairs of consecutive 1s. You must deduce the logical stopping points (base cases) for your recursion by considering the physical constraints of binary strings. For example, consider what happens when 'k' is 0, what the maximum number of consecutive pairs could possibly be in a string of length 'n', or if it is physically possible to have 1 pair in a string of length 1.\n\nCode Requirements:\n\n1. Input:\nRead two integers 'n' and 'k' from the user.\n\n'n' is the length of the binary string.\n\n'k' is the number of consecutive pairs of 1s required.\n\n2. Recursive Function & Base Cases:\nDefine a recursive function Bin(int n, int k) that returns the number of valid binary strings. Do not use arbitrary or hardcoded base cases. You must logically deduce and implement the correct base cases based on the physical constraints described in the context above.\n\n3. Recursive Relation:\nThe function must follow this specific recursive relationship:\nBin(n, k) = Bin(n-1, k) + Bin(n-2, k-1)\n\n4. Function Call:\nCall the recursive function from the main() function and print the result.",
+      "title": "Binary strings with consecutive-one pairs",
+      "total_original_rows": 597,
+      "unique_submission_groups": 149,
+      "eligible_submissions": 138,
+      "criteria_count": 4,
+      "original_criterion_names": [
+        "Base Case Identification",
+        "Calls the funcion from the main and prints the result",
+        "Declarations of variable and taking input",
+        "Implementation of the Recursive Relationship"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Base Case Identification",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly returns 0 or 1 when n or k become 0 or when the function reaches conditions where constructing the string isn’t possible of length n with k 1's\n",
+              "Rating B": "some issue",
+              "Rating C": "major isssue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Calls the funcion from the main and prints the result",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly calls the function from the main\n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declarations of variable and taking input",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly declares and reads two integers as input\n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Implementation of the Recursive Relationship",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly implements the recursive call as defined in the hint. \n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 148,
+      "valid_label_submissions": 149,
+      "complete_rubric_description_submissions": 149,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 139,
+      "row_counts_by_split": {
+        "train": 597
+      },
+      "source_groups_by_split": {
+        "train": 149
+      },
+      "eligible_groups_by_split": {
+        "train": 138
+      },
+      "eligible_label_distribution": {
+        "Base Case Identification": {
+          "A": 65,
+          "B": 43,
+          "C": 30
+        },
+        "Calls the funcion from the main and prints the result": {
+          "A": 124,
+          "B": 6,
+          "C": 8
+        },
+        "Declarations of variable and taking input": {
+          "A": 130,
+          "B": 2,
+          "C": 6
+        },
+        "Implementation of the Recursive Relationship": {
+          "A": 111,
+          "B": 11,
+          "C": 16
+        }
+      },
+      "observed_criterion_label_pairs": 12,
+      "possible_criterion_label_pairs": 12,
+      "mean_criterion_label_entropy_bits": 0.839554117416769,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "The supplied recurrence needs expert checking against the consecutive-pair definition; bounds and base cases are not fully stated. No correction is inferred.",
+      "standard_cpp_fraction": 0.9328859060402684,
+      "complete_coverage_fraction": 0.9932885906040269,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "a9c122036e454846ecd9fdc2836b363ca03b3f2837b58953d58c8c0e295b3f67",
+      "question": "You are given a game consisting of n positions arranged in a line from index 0 to n-1. From each position i, you are given a number jumps[i] which represents how far you are allowed to jump forward from that position.\n\nYour task is to compute how many valid ways exist to reach the last position starting from position 0, following the rules below.\n\nRules\n\n1. You start from position 0.\n2. From position i, you may move to any position j such that:\n   j > i and j - i <= jumps[i].\n3. You may only move forward.\n4. A path is considered valid if you can reach the last position (n-1) using the allowed jumps.\n\nThe program uses a recursive function to count all such valid paths.\n\n\n\nInput Format\n\n- An integer n representing the number of positions.\n- n integers representing the array jumps, where jumps[i] indicates the maximum jump length from position i.\n\n\n\nOutput Format\n\n- Print the total number of valid ways to reach the last position starting from index 0.\n\n\n\nConstraints\n\n- 1 <= n <= 1000  \n- 0 <= jumps[i] <= n  \n\n\n\nExplanation\n\nThe recursive function works backward and checks whether a position can reach the end based on the jump limits. If a position can reach the target, it contributes to the total count of paths.",
+      "title": "Recursive jump-path counting",
+      "total_original_rows": 1214,
+      "unique_submission_groups": 134,
+      "eligible_submissions": 117,
+      "criteria_count": 9,
+      "original_criterion_names": [
+        "Accepting input",
+        "Accumulating total path",
+        "Base condition",
+        "Declaration of variables and array",
+        "Function Definition",
+        "Memoization: The code may vary (used the code provided by the instructor or completely implemented by students)",
+        "Output",
+        "Recursion call",
+        "Returning total paths to the main"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Accepting input",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly accepts n, and array/vector as input\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Accumulating total path",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly accumulates the total path at each recursion step\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Base condition",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly handles the base conditions and returns 1 and 0 appropriately\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declaration of variables and array",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "correctly declares the variable n and array/vector\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Function Definition",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "The function is correctly defined (correct return type and arguments with correct dataype). The number of arguments may vary\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Memoization: The code may vary (used the code provided by the instructor or completely implemented by students)",
+          "variants": [
+            {
+              "No of Ratings": 4,
+              "Rating A": "Correctly uses memoization by storing and retrieving results for each index and avoiding redundant recursive calls",
+              "Rating B": "Some issue with memoization\n",
+              "Rating C": "Memoization not used\n",
+              "Rating D": "Major issiue"
+            }
+          ]
+        },
+        {
+          "criterion": "Output",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly prints the output\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Recursion call",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly sets up the recursive call, with valid parameters and accumulates paths for all valid jumps\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Returning total paths to the main",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly returns the total paths calcualted to the main function\n",
+              "Rating B": "Some issue",
+              "Rating C": "Major issue",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 133,
+      "valid_label_submissions": 134,
+      "complete_rubric_description_submissions": 134,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 118,
+      "row_counts_by_split": {
+        "test": 1214
+      },
+      "source_groups_by_split": {
+        "test": 134
+      },
+      "eligible_groups_by_split": {
+        "test": 117
+      },
+      "eligible_label_distribution": {
+        "Accepting input": {
+          "A": 98,
+          "B": 9,
+          "C": 10
+        },
+        "Accumulating total path": {
+          "A": 33,
+          "B": 34,
+          "C": 50
+        },
+        "Base condition": {
+          "A": 29,
+          "B": 33,
+          "C": 55
+        },
+        "Declaration of variables and array": {
+          "A": 104,
+          "B": 4,
+          "C": 9
+        },
+        "Function Definition": {
+          "A": 63,
+          "B": 20,
+          "C": 34
+        },
+        "Memoization: The code may vary (used the code provided by the instructor or completely implemented by students)": {
+          "A": 12,
+          "B": 19,
+          "C": 46,
+          "D": 40
+        },
+        "Output": {
+          "A": 42,
+          "B": 18,
+          "C": 57
+        },
+        "Recursion call": {
+          "A": 24,
+          "B": 37,
+          "C": 56
+        },
+        "Returning total paths to the main": {
+          "A": 41,
+          "B": 30,
+          "C": 46
+        }
+      },
+      "observed_criterion_label_pairs": 28,
+      "possible_criterion_label_pairs": 28,
+      "mean_criterion_label_entropy_bits": 1.3623383563523528,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Rubric expects memoization not explicitly required by the statement; n up to 1000 permits enormous path counts without a numeric-range policy. Resolve before use.",
+      "standard_cpp_fraction": 0.8805970149253731,
+      "complete_coverage_fraction": 0.9925373134328358,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "6b3075bceb94b7759c8ea527f6e9fbcb9fc492675c1ab694dc4d7b6ab5c011ad",
+      "question": "Write a C++ program to take the number n and an array A of n numbers as input from the user. The program should then contain a function which determines whether the array is in strictly increasing order (in which case the function should return 1), or else determine whether the array is in strictly decreasing order (in which case the function should return 2), and return 3 otherwise. The format of the function is int isIncreasingDecreasing (int *A, int n). The program should then print the value returned by the function on a new line. You must implement this via a function, otherwise you will get no credit. For simplicity, assume that all entries in the array are unique.\n\nInput Format - Non-negative integer n and an array A of n elements\nOutput Format - The value 1,2 or 3 as described above. \nConstraints\n1 <= n < 25\n\nSample input - 33 4 2\nSample output - 3",
+      "title": "Increasing/decreasing array function",
+      "total_original_rows": 954,
+      "unique_submission_groups": 159,
+      "eligible_submissions": 128,
+      "criteria_count": 6,
+      "original_criterion_names": [
+        "Eg Use of functions beyond what was instructed or any other nice quality",
+        "Implemented in a function.",
+        "Is the implementation able to correctly determine whether the array is in increasing order, decreasing order or any other",
+        "Quality and number of comments.",
+        "Quality of variable names",
+        "Should be done in one scan of array"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Eg Use of functions beyond what was instructed or any other nice quality",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Some extra nice qualities",
+              "Rating B": "No extra qualities",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Implemented in a function.",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "If implemented in the function",
+              "Rating B": "If not implemented in the function",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Is the implementation able to correctly determine whether the array is in increasing order, decreasing order or any other",
+          "variants": [
+            {
+              "No of Ratings": 4,
+              "Rating A": "Fully Correct",
+              "Rating B": "Almost Correct",
+              "Rating C": "Tried something in somewhat right direction. (eg implemented any one out of 3)",
+              "Rating D": "Code is not there or totally wrong."
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of comments.",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented",
+              "Rating B": "Ok Commented",
+              "Rating C": "Poor or No Comments",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good Variable Names",
+              "Rating B": "Ok Variable Names",
+              "Rating C": "Poor Naming of Variables",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Should be done in one scan of array",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "If it is done in one scan",
+              "Rating B": "If it isn't done in one scan",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 159,
+      "valid_label_submissions": 159,
+      "complete_rubric_description_submissions": 159,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 128,
+      "row_counts_by_split": {
+        "test": 954
+      },
+      "source_groups_by_split": {
+        "test": 159
+      },
+      "eligible_groups_by_split": {
+        "test": 128
+      },
+      "eligible_label_distribution": {
+        "Eg Use of functions beyond what was instructed or any other nice quality": {
+          "A": 4,
+          "B": 124
+        },
+        "Implemented in a function.": {
+          "A": 114,
+          "B": 14
+        },
+        "Is the implementation able to correctly determine whether the array is in increasing order, decreasing order or any other": {
+          "A": 61,
+          "B": 26,
+          "C": 22,
+          "D": 19
+        },
+        "Quality and number of comments.": {
+          "B": 3,
+          "C": 125
+        },
+        "Quality of variable names": {
+          "A": 8,
+          "B": 106,
+          "C": 14
+        },
+        "Should be done in one scan of array": {
+          "A": 50,
+          "B": 78
+        }
+      },
+      "observed_criterion_label_pairs": 15,
+      "possible_criterion_label_pairs": 16,
+      "mean_criterion_label_entropy_bits": 0.7450886140918827,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "LOW",
+      "rubric_alignment": "REVIEW",
+      "review_notes": "Function requirements are explicit but the flattened sample input is unclear and input wording conflicts with the stated positive lower bound. Additional-quality criterion is discretionary.",
+      "standard_cpp_fraction": 0.8050314465408805,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "06c32f92ea366752a442a1bf60b1e1f0269deb7e067b7954c660ef117e860a0d",
+      "question": "Write a C++ program to calculate the number of possible sequences that can be formed under certain conditions using recursion. The program should define a recursive function 'combination(int n, int k)' which calculates the total number of ways to arrange 'n' and 'k' such that the count follows a specific recursive relationship.\n\nCode must fulfil these requirements:\nA. Input: Accept two integers, 'n' and 'k', from the user\n\nB. Recursive Function Definition: Define a recursive function 'int combination(int n, int k)' that follows the rules below:\n\nC. Base Cases:\n    1. If 'n == 1' and 'k >= 1', return '1'\n       (Only one way to arrange if one element is available but multiple positions exist.)\n    2. If 'k == 1' and 'n >= k', return 'n'\n       (If there’s only one position, the number of ways equals the number of elements available.)\n    3. If either 'n < 0' or 'k < 0', return '0'\n       (Negative values are invalid)\n\nD. Recursive Relation: combination(n, k) = combination(n - 1, k) + combination(n, k - 1)\n\nE. Function Call and Output",
+      "title": "Recursive combination counting",
+      "total_original_rows": 616,
+      "unique_submission_groups": 153,
+      "eligible_submissions": 144,
+      "criteria_count": 4,
+      "original_criterion_names": [
+        "Base case Identification",
+        "Calls the funcion from the main and prints the result",
+        "Declarations of variable, taking input, and final output",
+        "Implementation of the Recursive Relationship"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Base case Identification",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly returns 0 or 1 when n or k become 0\n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Calls the funcion from the main and prints the result",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly calls the function from the main\n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Declarations of variable, taking input, and final output",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly declares and reads two integers as input and cout for final output\n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Implementation of the Recursive Relationship",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Correctly implements the recursive call as defined in the hint. \n",
+              "Rating B": "some issue",
+              "Rating C": "major issue",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 153,
+      "valid_label_submissions": 153,
+      "complete_rubric_description_submissions": 153,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 144,
+      "row_counts_by_split": {
+        "train": 616
+      },
+      "source_groups_by_split": {
+        "train": 153
+      },
+      "eligible_groups_by_split": {
+        "train": 144
+      },
+      "eligible_label_distribution": {
+        "Base case Identification": {
+          "A": 87,
+          "B": 28,
+          "C": 29
+        },
+        "Calls the funcion from the main and prints the result": {
+          "A": 121,
+          "B": 7,
+          "C": 16
+        },
+        "Declarations of variable, taking input, and final output": {
+          "A": 126,
+          "B": 12,
+          "C": 6
+        },
+        "Implementation of the Recursive Relationship": {
+          "A": 112,
+          "B": 11,
+          "C": 21
+        }
+      },
+      "observed_criterion_label_pairs": 12,
+      "possible_criterion_label_pairs": 12,
+      "mean_criterion_label_entropy_bits": 0.9420774887555636,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "LOW",
+      "rubric_alignment": "CONTRADICTION",
+      "review_notes": "Question base cases use n=1/k=1 but the rubric describes zero cases; undefined zero-state behavior and encoding artifacts require resolution.",
+      "standard_cpp_fraction": 0.9411764705882353,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    },
+    {
+      "problem_sha256": "eafef541f8d66ebfb4f422ac05118dfeac93edde51db6a727c8d8d11a8f495bd",
+      "question": "Write a C++ program to take a positive integer n as input from the user and print out its unique prime factors. For this, do the following: While n is divisible by 2, print the number 2 and divide n by 2. After that, the number is no longer even. While n is divisible by k=3, print the number 3 and divide n by 3. After k no longer divides n, increase k by 2 and repeat. \n\nInput Format - integer n\nOutput Format - All prime factors, each one printed on a new line. \n\nConstraints\nn is a positive integer such that n>=2\n\nSample input and output\nInput - 45\nOutput - 3 5\nExplanation:45 can be expressed as 3x3x5 . Hence its prime factors are 3 and 5\n\n\nNote:Do not write any C++ statements for printing general messages. For example, the following should NOT be present in your program:cout << \"Enter a number:\",cout << \"The computed answer is\", etc.cout should be used to print only the computed final output. In addition, do not print unnecessary spaces unless specified in the programThe solution file name should be an C_Q2.cpp",
+      "title": "Unique prime factors",
+      "total_original_rows": 792,
+      "unique_submission_groups": 132,
+      "eligible_submissions": 100,
+      "criteria_count": 6,
+      "original_criterion_names": [
+        "Divisibility by k=2 checked and number reduced.",
+        "Divisibility by k=3 checked and number reduced.",
+        "Eg Use of functions beyond what was instructed or any other nice quality",
+        "K repetitively incremeneted by 2 and divisibility by k is checked and number is reduced.",
+        "Quality and number of comments",
+        "Quality of variable names"
+      ],
+      "original_rubric": [
+        {
+          "criterion": "Divisibility by k=2 checked and number reduced.",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Fully Correct",
+              "Rating B": "Just divisibility checked but number not reduced",
+              "Rating C": "Totally wrong",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Divisibility by k=3 checked and number reduced.",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Fully Correct",
+              "Rating B": "Just divisibility checked but number not reduced",
+              "Rating C": "Totally wrong",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Eg Use of functions beyond what was instructed or any other nice quality",
+          "variants": [
+            {
+              "No of Ratings": 2,
+              "Rating A": "Some extra nice qualities",
+              "Rating B": "No Qualities",
+              "Rating C": "0",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "K repetitively incremeneted by 2 and divisibility by k is checked and number is reduced.",
+          "variants": [
+            {
+              "No of Ratings": 4,
+              "Rating A": "Fully Correct",
+              "Rating B": "Almost Correct",
+              "Rating C": "Tried Something in somewhat right direction",
+              "Rating D": "Code not there or totally wrong."
+            }
+          ]
+        },
+        {
+          "criterion": "Quality and number of comments",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Well Commented",
+              "Rating B": "Okay Commented",
+              "Rating C": "Poor or No Comment",
+              "Rating D": "0"
+            }
+          ]
+        },
+        {
+          "criterion": "Quality of variable names",
+          "variants": [
+            {
+              "No of Ratings": 3,
+              "Rating A": "Good variable names",
+              "Rating B": "Ok variable names",
+              "Rating C": "Poor variable names",
+              "Rating D": "0"
+            }
+          ]
+        }
+      ],
+      "rubric_consistent": true,
+      "rubric_descriptions_complete": true,
+      "complete_criterion_coverage_submissions": 132,
+      "valid_label_submissions": 132,
+      "complete_rubric_description_submissions": 132,
+      "conflicting_criterion_submissions": 0,
+      "standard_cpp_candidates": 100,
+      "row_counts_by_split": {
+        "test": 792
+      },
+      "source_groups_by_split": {
+        "test": 132
+      },
+      "eligible_groups_by_split": {
+        "test": 100
+      },
+      "eligible_label_distribution": {
+        "Divisibility by k=2 checked and number reduced.": {
+          "A": 54,
+          "B": 37,
+          "C": 9
+        },
+        "Divisibility by k=3 checked and number reduced.": {
+          "A": 49,
+          "B": 39,
+          "C": 12
+        },
+        "Eg Use of functions beyond what was instructed or any other nice quality": {
+          "A": 3,
+          "B": 97
+        },
+        "K repetitively incremeneted by 2 and divisibility by k is checked and number is reduced.": {
+          "A": 20,
+          "B": 21,
+          "C": 31,
+          "D": 28
+        },
+        "Quality and number of comments": {
+          "A": 1,
+          "B": 1,
+          "C": 98
+        },
+        "Quality of variable names": {
+          "B": 87,
+          "C": 13
+        }
+      },
+      "observed_criterion_label_pairs": 17,
+      "possible_criterion_label_pairs": 18,
+      "mean_criterion_label_entropy_bits": 0.9355110344880712,
+      "review_basis": "Assistant-authored desk review of exact question and original rating definitions; pending human research review; no source execution or model grading.",
+      "question_clarity": "LOW",
+      "rubric_alignment": "CONTRADICTION",
+      "review_notes": "Repeated-divisibility printing instructions can repeat factors despite the unique-factor target; output line wording and sample also differ.",
+      "standard_cpp_fraction": 0.7575757575757576,
+      "complete_coverage_fraction": 1.0,
+      "candidate_gate_passed": true
+    }
+  ],
+  "selected_submission_count": 50,
+  "selected_source_hash_count": 50,
+  "label_distributions": [
+    {
+      "criterion": "Accepting input",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "eligible_submissions": 152,
+      "eligible_counts": {
+        "A": 145,
+        "B": 3,
+        "C": 4
+      },
+      "proposed_submissions": 50,
+      "proposed_counts": {
+        "A": 47,
+        "B": 2,
+        "C": 1
+      }
+    },
+    {
+      "criterion": "Calculating sum",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "eligible_submissions": 152,
+      "eligible_counts": {
+        "A": 139,
+        "B": 4,
+        "C": 9
+      },
+      "proposed_submissions": 50,
+      "proposed_counts": {
+        "A": 43,
+        "B": 2,
+        "C": 5
+      }
+    },
+    {
+      "criterion": "Declaration of variables and array",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "eligible_submissions": 152,
+      "eligible_counts": {
+        "A": 142,
+        "B": 8,
+        "C": 2
+      },
+      "proposed_submissions": 50,
+      "proposed_counts": {
+        "A": 44,
+        "B": 5,
+        "C": 1
+      }
+    },
+    {
+      "criterion": "Output",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "eligible_submissions": 152,
+      "eligible_counts": {
+        "A": 133,
+        "B": 11,
+        "C": 8
+      },
+      "proposed_submissions": 50,
+      "proposed_counts": {
+        "A": 41,
+        "B": 6,
+        "C": 3
+      }
+    },
+    {
+      "criterion": "Prints array/vector in reverse",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "eligible_submissions": 152,
+      "eligible_counts": {
+        "A": 140,
+        "B": 2,
+        "C": 10
+      },
+      "proposed_submissions": 50,
+      "proposed_counts": {
+        "A": 45,
+        "B": 1,
+        "C": 4
+      }
+    },
+    {
+      "criterion": "Traversing of the loop",
+      "active_labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "eligible_submissions": 152,
+      "eligible_counts": {
+        "A": 145,
+        "B": 1,
+        "C": 6
+      },
+      "proposed_submissions": 50,
+      "proposed_counts": {
+        "A": 47,
+        "B": 1,
+        "C": 2
+      }
+    }
+  ],
+  "input_sha256": {
+    "dataset_audit_report.json": "680ce478f14174f0916d51f5d96f3a2d7e29e9bea32422bda5f791e3d5f52db2",
+    "dataset_audit_report.md": "7d7080ef0eb0b64c3098671ecacd24e0896b0c67356ebf31b34fdc3c45394a8c",
+    "submission_inventory.csv": "c5eee0844fc7f6f8571941c822630dc49508150abc91d28b7ac2a2ac5efea224",
+    "criterion_inventory.csv": "d0577557e9326ddb9e2b057d24b92800e1446472398ba4a84932cf4ad8b90113",
+    "exclusion_log.csv": "b60752ff894f8b2630006eb1f178a611ba177651c3f312c296b5249164e5b0c5",
+    "raw/manifest.json": "86d4767c3374819f570a6dfba673e8e9af35752ba6259b74163ec0481261ca3f"
+  },
+  "desk_review_sha256": "5913bdf13456429c19d3bf44b2b87206967cf836912aa275afe9936cb8e31293",
+  "utility_sha256": "9113cacb87631420e18ee1dd1a6057ec930e01826974cc47769f2f387d49c2f8",
+  "rubric_sha256": "83587903994d269b8ac285a53fb588216432ad85167a8a92d5a629155574ab68",
+  "sample_manifest_sha256": "29f88adbbc97b5334dd991cd5fb1e16a79056ef1bdc77bc038782bc19dfd5fc3",
+  "publisher_evaluator_provenance": "UNKNOWN",
+  "approved": false,
+  "sampling_limitation": "Publisher-label-informed diversity coverage plus hash fill; exploratory, not a representative random sample. No backend import or study has begun."
+}

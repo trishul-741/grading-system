@@ -1,0 +1,39 @@
+{
+  "version": "1.1",
+  "verified_date": "2026-11-02",
+  "unit_tests_passed": 52,
+  "unit_tests_skipped": 0,
+  "test_seconds": 22.907,
+  "seed": 20261102,
+  "sample_count": 50,
+  "unique_source_hashes": 50,
+  "problem_count": 50,
+  "ranked_candidate_count": 17,
+  "artifact_sha256": {
+    "problem_inventory.csv": "89146aaf2569a242ac1479a6f42df17a6891a49263035920c1357f65dba76c17",
+    "problem_inventory.md": "7551928502370da50cc2a4ba23e4d0c957075c73f0067cc23a6f176293e3ed20",
+    "pilot_sample_manifest.csv": "29f88adbbc97b5334dd991cd5fb1e16a79056ef1bdc77bc038782bc19dfd5fc3",
+    "pilot_rubric.json": "d8046901a2eb1b5acb905a5f157f8a3dec86926d01bfe3728187011fc749d825",
+    "annotation_protocol.md": "1f8b596e48203640a851df673dc50eb3cca7eb33022da145af422bc2313bb1cf",
+    "provenance_checklist.md": "c9faa9bc9fa5da9c9fe69ae33c410898f32f088cf20038b6836096d5722ea6ea",
+    "pilot_selection_report.md": "395de3a11c4d82744463b35a186f1905ca601de5fb2fd3b26dce4aaa13717ed1",
+    "pilot_label_distribution.csv": "4dc164f63898c4391da0fb91d5cbeaa6104188872290de64b35c025825c5f6a5",
+    "problem_rankings.json": "8042161b5ff889318ed9a0595ffb88d565e3bbedf6842e94949a2d16dc1ecd13"
+  },
+  "input_sha256": {
+    "dataset_audit_report.json": "680ce478f14174f0916d51f5d96f3a2d7e29e9bea32422bda5f791e3d5f52db2",
+    "dataset_audit_report.md": "7d7080ef0eb0b64c3098671ecacd24e0896b0c67356ebf31b34fdc3c45394a8c",
+    "submission_inventory.csv": "c5eee0844fc7f6f8571941c822630dc49508150abc91d28b7ac2a2ac5efea224",
+    "criterion_inventory.csv": "d0577557e9326ddb9e2b057d24b92800e1446472398ba4a84932cf4ad8b90113",
+    "exclusion_log.csv": "b60752ff894f8b2630006eb1f178a611ba177651c3f312c296b5249164e5b0c5",
+    "raw/manifest.json": "86d4767c3374819f570a6dfba673e8e9af35752ba6259b74163ec0481261ca3f"
+  },
+  "utility_sha256": "9113cacb87631420e18ee1dd1a6057ec930e01826974cc47769f2f387d49c2f8",
+  "desk_review_sha256": "5913bdf13456429c19d3bf44b2b87206967cf836912aa275afe9936cb8e31293",
+  "v1_verification_file_sha256": "fa1ea6636d655d3ecf370b2f5cdfa4787b8279e85a903c19c5b4282ecf31a6e4",
+  "raw_manifest_sha256": "86d4767c3374819f570a6dfba673e8e9af35752ba6259b74163ec0481261ca3f",
+  "same_seed_byte_identical_all_outputs": true,
+  "raw_and_v1_unchanged": true,
+  "status": "PROPOSED_REVIEW_ONLY",
+  "approved": false
+}

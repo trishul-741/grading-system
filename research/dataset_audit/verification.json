@@ -1,0 +1,19 @@
+{
+  "verified_date": "2026-11-02",
+  "unit_tests_passed": 29,
+  "python_version": "3.14.4 (tags/v3.14.4:23116f9, Apr  7 2026, 14:10:54) [MSC v.1944 64 bit (AMD64)]",
+  "analysis_sha256": "fbc9b02321bd9f95e0daff504e1ef8b39cb98731f1decdc3c1cea4a94d7272cc",
+  "report_file_sha256": {
+    "criterion_inventory.csv": "d0577557e9326ddb9e2b057d24b92800e1446472398ba4a84932cf4ad8b90113",
+    "dataset_audit_report.json": "680ce478f14174f0916d51f5d96f3a2d7e29e9bea32422bda5f791e3d5f52db2",
+    "dataset_audit_report.md": "7d7080ef0eb0b64c3098671ecacd24e0896b0c67356ebf31b34fdc3c45394a8c",
+    "exclusion_log.csv": "b60752ff894f8b2630006eb1f178a611ba177651c3f312c296b5249164e5b0c5",
+    "submission_inventory.csv": "c5eee0844fc7f6f8571941c822630dc49508150abc91d28b7ac2a2ac5efea224"
+  },
+  "raw_unchanged": true,
+  "report_reproducibility": "byte_identical",
+  "original_parquet_rows_verified": {
+    "train": 8784,
+    "test": 40282
+  }
+}

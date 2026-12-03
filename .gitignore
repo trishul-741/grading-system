@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+backend/local_test_database_url.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PostgreSQL
+postgres_data/
+
+# Python tools
+.pytest_cache/
+.mypy_cache/
+.test-deps/
+*.execution.log*
