@@ -17,10 +17,12 @@ from app.grading.errors import GradingError
 from app.llm_grading.config import LLMGradingSettings, get_llm_grading_settings, validate_configuration
 from app.llm_grading.prompt import PROMPT_VERSION, detect_adversarial_indicators
 from app.models.llm_grading import LLMGradingRun
+from app.models.final_grade import FinalGrade
 from app.models.rubric import Rubric
 from app.models.submission import Submission
 from app.models.user import User
 from app.reliability.config import generation_snapshot
+from app.services.grading_configuration import lock_assignment_configuration
 
 
 def _staff_submission(db: Session, assignment_id: UUID, submission_id: UUID,
@@ -29,6 +31,8 @@ def _staff_submission(db: Session, assignment_id: UUID, submission_id: UUID,
         assignment = require_assignment_staff(db, assignment_id, actor)
     except HTTPException as exc:
         raise GradingError(exc.status_code, str(exc.detail)) from None
+    if lock:
+        assignment = lock_assignment_configuration(db, assignment_id)
     query = select(Submission).where(
         Submission.id == submission_id, Submission.assignment_id == assignment_id,
     ).execution_options(autoflush=False, populate_existing=True)
@@ -117,6 +121,11 @@ def enqueue_llm_grading(db: Session, assignment_id: UUID, submission_id: UUID,
                         *, actor: User, settings: LLMGradingSettings | None = None) -> LLMGradingRun:
     try:
         assignment, submission = _staff_submission(db, assignment_id, submission_id, actor, lock=True)
+        if db.scalar(select(FinalGrade.id).where(
+            FinalGrade.assignment_id == assignment_id,
+            FinalGrade.submission_id == submission_id,
+        )) is not None:
+            raise GradingError(409, "Finalized submissions cannot be graded again")
         settings = settings or get_llm_grading_settings()
         validate_configuration(settings)
         if db.scalar(select(LLMGradingRun.id).where(
@@ -131,6 +140,7 @@ def enqueue_llm_grading(db: Session, assignment_id: UUID, submission_id: UUID,
             generation_config=generation_snapshot(settings),
             rubric_snapshot=snapshot["rubric_snapshot"], rubric_sha256=snapshot["rubric_sha256"],
             assignment_snapshot=snapshot["assignment_snapshot"], source_sha256=snapshot["source_sha256"],
+            configuration_version=assignment.grading_config_version,
             language=snapshot["language"], queued_at=datetime.now(timezone.utc),
             validated_criterion_count=0, attempt_count=0,
             adversarial_indicators=detect_adversarial_indicators(snapshot["source"]),

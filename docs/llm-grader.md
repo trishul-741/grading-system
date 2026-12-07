@@ -7,8 +7,9 @@ model, validates every criterion and its evidence, and commits the complete
 result atomically. Student code is never compiled or executed by this worker.
 
 Objective test results, submission status, and final assignment grades remain
-independent. No confidence engine, automatic escalation, feedback release,
-multi-run ensemble, or final-grade aggregation is implemented.
+independent. Phase 12A adds a standalone in-memory grade-candidate calculation;
+it does not persist or release final grades. No confidence engine, automatic
+escalation, feedback release, or multi-run ensemble is implemented.
 
 ## Database and processes
 
@@ -79,6 +80,10 @@ are rejected. Missing or incompatible configuration yields a safe HTTP 503 when
 enqueueing. Historical reads do not require provider credentials.
 
 The adapter uses the provider's [Structured Outputs wire contract](https://developers.openai.com/api/docs/guides/structured-outputs).
+The Google Gemini OpenAI-compatible endpoint rejects the `store` field, so the
+adapter omits it for that endpoint. Gemini requests therefore carry no explicit
+non-storage instruction through this field. Omission does not guarantee zero
+data retention. Other OpenAI-compatible endpoints still receive `store: false`.
 Compatibility, model access, retention settings, and scoring quality must be
 verified for the deployment's chosen endpoint. Structured-output support alone
 does not establish grading reliability.

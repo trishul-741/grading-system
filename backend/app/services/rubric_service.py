@@ -13,14 +13,20 @@ from app.models.assignment import Assignment
 from app.models.rubric import Rubric
 from app.models.user import User
 from app.schemas.rubric import RubricCreate, RubricUpdate
+from app.services.grading_configuration import (
+    advance_grading_configuration_version,
+    lock_assignment_configuration,
+)
 
 
 def create_rubric(
     db: Session, assignment_id: UUID, data: RubricCreate, *, actor: User,
 ) -> Rubric:
     require_assignment_manage(db, assignment_id, actor)
+    assignment = lock_assignment_configuration(db, assignment_id)
     rubric = Rubric(assignment_id=assignment_id, **data.model_dump())
     db.add(rubric)
+    advance_grading_configuration_version(assignment)
     db.commit()
     db.refresh(rubric)
     return rubric
@@ -53,17 +59,37 @@ def get_rubric(
 def update_rubric(
     db: Session, rubric: Rubric, data: RubricUpdate, *, actor: User,
 ) -> Rubric:
+    rubric_id = rubric.id
     require_assignment_manage(db, rubric.assignment_id, actor)
-    rubric = get_rubric(db, rubric.id, actor=actor, assignment_id=rubric.assignment_id)
+    assignment = lock_assignment_configuration(db, rubric.assignment_id)
+    rubric = db.scalar(
+        select(Rubric)
+        .where(Rubric.id == rubric_id, Rubric.assignment_id == assignment.id)
+        .with_for_update()
+        .execution_options(autoflush=False, populate_existing=True)
+    )
+    if rubric is None:
+        raise HTTPException(404, "Rubric not found")
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(rubric, key, value)
+    advance_grading_configuration_version(assignment)
     db.commit()
     db.refresh(rubric)
     return rubric
 
 
 def delete_rubric(db: Session, rubric: Rubric, *, actor: User) -> None:
+    rubric_id = rubric.id
     require_assignment_manage(db, rubric.assignment_id, actor)
-    rubric = get_rubric(db, rubric.id, actor=actor, assignment_id=rubric.assignment_id)
+    assignment = lock_assignment_configuration(db, rubric.assignment_id)
+    rubric = db.scalar(
+        select(Rubric)
+        .where(Rubric.id == rubric_id, Rubric.assignment_id == assignment.id)
+        .with_for_update()
+        .execution_options(autoflush=False, populate_existing=True)
+    )
+    if rubric is None:
+        raise HTTPException(404, "Rubric not found")
     db.delete(rubric)
+    advance_grading_configuration_version(assignment)
     db.commit()

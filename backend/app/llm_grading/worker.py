@@ -17,7 +17,7 @@ import threading
 import time
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, update
+from sqlalchemy import select, tuple_
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import SessionLocal
@@ -31,6 +31,7 @@ from app.llm_grading.validation import Evaluation, validate_response
 from app.reliability.config import settings_for_snapshot
 from app.models import Assignment, Submission
 from app.models.llm_grading import LLMCriterionResult, LLMGradingRun
+from app.services.grading_configuration import lock_assignment_configuration
 
 
 logger = logging.getLogger("grading.llm")
@@ -51,6 +52,7 @@ class JobFailure(Exception):
 @dataclass(frozen=True)
 class Job:
     id: UUID
+    assignment_id: UUID
     submission_id: UUID
     source: str
     source_sha256: str
@@ -93,27 +95,55 @@ class LLMGradingWorker:
         self._provider_override = provider
         self._claims: dict[UUID, UUID] = {}
 
+    def _lock_owned(self, db, run_id: UUID, *, expected_assignment_id: UUID | None = None):
+        token = self._claims.get(run_id)
+        if token is None:
+            return None
+        assignment_id = db.scalar(select(LLMGradingRun.assignment_id).where(
+            LLMGradingRun.id == run_id,
+            LLMGradingRun.status == "RUNNING",
+            LLMGradingRun.claim_token == token,
+        ))
+        if assignment_id is None:
+            return None
+        if expected_assignment_id is not None and assignment_id != expected_assignment_id:
+            raise JobFailure("CONFIGURATION", "The grading run assignment changed during processing.")
+        lock_assignment_configuration(db, assignment_id)
+        run = self._owned(db, run_id, lock=True)
+        if run is None or run.assignment_id != assignment_id:
+            db.rollback()
+            return None
+        return run
+
     def claim_next(self) -> UUID | None:
-        """Commit ownership before any provider work; PostgreSQL skips locks."""
+        """Commit ownership before provider work, using assignment-first locks."""
         try:
             with self.session_factory() as db:
-                run_id = db.scalar(select(LLMGradingRun.id).where(
+                candidate = db.execute(select(
+                    LLMGradingRun.id, LLMGradingRun.assignment_id,
+                ).where(
                     LLMGradingRun.status == "QUEUED",
                 ).order_by(LLMGradingRun.queued_at, LLMGradingRun.id).limit(1)
-                    .with_for_update(skip_locked=True))
-                if run_id is None:
+                ).first()
+                if candidate is None:
+                    db.rollback()
+                    return None
+                lock_assignment_configuration(db, candidate.assignment_id)
+                run = db.scalar(select(LLMGradingRun).where(
+                    LLMGradingRun.id == candidate.id,
+                    LLMGradingRun.assignment_id == candidate.assignment_id,
+                    LLMGradingRun.status == "QUEUED",
+                ).with_for_update(skip_locked=True).execution_options(populate_existing=True))
+                if run is None:
                     db.rollback()
                     return None
                 token = uuid4()
-                changed = db.execute(update(LLMGradingRun).where(
-                    LLMGradingRun.id == run_id, LLMGradingRun.status == "QUEUED",
-                ).values(status="RUNNING", claim_token=token, started_at=datetime.now(timezone.utc)))
-                if changed.rowcount != 1:
-                    db.rollback()
-                    return None
+                run.status = "RUNNING"
+                run.claim_token = token
+                run.started_at = datetime.now(timezone.utc)
                 db.commit()
-                self._claims[run_id] = token
-                return run_id
+                self._claims[run.id] = token
+                return run.id
         except SQLAlchemyError:
             raise GradingError(503, "LLM grading queue is unavailable; retry later") from None
 
@@ -165,7 +195,7 @@ class LLMGradingWorker:
             if snapshot_bytes > effective.max_snapshot_bytes:
                 raise JobFailure("CONFIGURATION", "Grading snapshots exceed the worker limits.")
             # The session closes here, before invoking the external provider.
-            return Job(run.id, run.submission_id, submission.source_code, run.source_sha256,
+            return Job(run.id, run.assignment_id, run.submission_id, submission.source_code, run.source_sha256,
                        run.assignment_snapshot, run.rubric_snapshot, effective)
 
     @staticmethod
@@ -181,7 +211,7 @@ class LLMGradingWorker:
 
     def _record_attempt(self, run_id: UUID) -> None:
         with self.session_factory() as db:
-            run = self._owned(db, run_id, lock=True)
+            run = self._lock_owned(db, run_id)
             if run is None:
                 raise JobFailure("OWNERSHIP_LOST", "The worker no longer owns this grading run.")
             run.attempt_count += 1
@@ -189,7 +219,7 @@ class LLMGradingWorker:
 
     def _record_response(self, run_id: UUID, duration_ms: int, response=None) -> None:
         with self.session_factory() as db:
-            run = self._owned(db, run_id, lock=True)
+            run = self._lock_owned(db, run_id)
             if run is None:
                 raise JobFailure("OWNERSHIP_LOST", "The worker no longer owns this grading run.")
             run.request_duration_ms = (run.request_duration_ms or 0) + duration_ms
@@ -258,9 +288,12 @@ class LLMGradingWorker:
 
     def _complete(self, job: Job, evaluation: Evaluation, cancellation: threading.Event) -> None:
         with self.session_factory() as db:
-            run = self._owned(db, job.id, lock=True)
+            run = self._lock_owned(db, job.id, expected_assignment_id=job.assignment_id)
             if run is None:
                 return
+            assignment = db.get(Assignment, run.assignment_id, populate_existing=True)
+            if assignment is None or run.configuration_version > assignment.grading_config_version:
+                raise JobFailure("CONFIGURATION", "Grading configuration is incompatible; request a new run.")
             if cancellation.is_set():
                 raise JobFailure("WORKER_INTERRUPTED", "Grading was interrupted; no score was assigned.")
             self._check_experiment(db, run)
@@ -297,7 +330,7 @@ class LLMGradingWorker:
     def _fail(self, run_id: UUID, category: str, message: str) -> None:
         try:
             with self.session_factory() as db:
-                run = self._owned(db, run_id, lock=True)
+                run = self._lock_owned(db, run_id)
                 if run is None:
                     return
                 run.status = "FAILED"
@@ -338,36 +371,42 @@ class LLMGradingWorker:
         cursor = None
         recovered = 0
         try:
-            # Different experiments may freeze different leases. The first
-            # hundred oldest jobs may all be recent under long leases while a
-            # later job has already expired under a short lease. Scan keyset
-            # pages instead of repeatedly stopping at that first hundred.
             while True:
                 with self.session_factory() as db:
-                    query = select(LLMGradingRun).where(
+                    query = select(
+                        LLMGradingRun.id,
+                        LLMGradingRun.assignment_id,
+                        LLMGradingRun.started_at,
+                    ).where(
                         LLMGradingRun.status == "RUNNING",
                         LLMGradingRun.started_at.is_not(None),
-                        # New claims after this pass began cannot already have
-                        # expired; exclude the moving tail of a busy queue.
                         LLMGradingRun.started_at <= now,
                     )
                     if cursor is not None:
                         started_cursor, id_cursor = cursor
-                        query = query.where(
-                            (LLMGradingRun.started_at > started_cursor)
-                            | ((LLMGradingRun.started_at == started_cursor)
-                               & (LLMGradingRun.id > id_cursor)),
-                        )
-                    runs = list(db.scalars(query.order_by(
+                        query = query.where(tuple_(
+                            LLMGradingRun.started_at, LLMGradingRun.id,
+                        ) > tuple_(started_cursor, id_cursor))
+                    candidates = list(db.execute(query.order_by(
                         LLMGradingRun.started_at, LLMGradingRun.id,
-                    ).limit(100).with_for_update(skip_locked=True)))
-                    if not runs:
-                        db.rollback()
-                        return recovered
-                    # Capture the ordering keys before commit expires ORM state.
-                    cursor = (runs[-1].started_at, runs[-1].id)
-                    stale = []
-                    for run in runs:
+                    ).limit(100)))
+                    db.rollback()
+                if not candidates:
+                    return recovered
+                cursor = (candidates[-1].started_at, candidates[-1].id)
+                for run_id, assignment_id, _started_at in candidates:
+                    with self.session_factory() as db:
+                        lock_assignment_configuration(db, assignment_id)
+                        run = db.scalar(select(LLMGradingRun).where(
+                            LLMGradingRun.id == run_id,
+                            LLMGradingRun.assignment_id == assignment_id,
+                            LLMGradingRun.status == "RUNNING",
+                            LLMGradingRun.started_at.is_not(None),
+                        ).with_for_update(skip_locked=True)
+                            .execution_options(populate_existing=True))
+                        if run is None:
+                            db.rollback()
+                            continue
                         lease = self.settings.stale_after_seconds
                         if isinstance(run.generation_config, dict):
                             stored_lease = run.generation_config.get("stale_after_seconds")
@@ -377,19 +416,17 @@ class LLMGradingWorker:
                         if started.tzinfo is None:
                             started = started.replace(tzinfo=timezone.utc)
                         if started >= now - timedelta(seconds=lease):
+                            db.rollback()
                             continue
-                        stale.append(run)
                         run.status, run.claim_token = "FAILED", None
                         run.error_category = "WORKER_INTERRUPTED"
                         run.error_message = "The worker lease expired; request a new run. No score was assigned."
                         run.completed_at = now
-                    # One bounded lock transaction per page, with no provider I/O.
-                    db.commit()
-                    for run in stale:
+                        db.commit()
                         self._event(run, "llm_run_recovered")
-                    recovered += len(stale)
-                    if len(runs) < 100:
-                        return recovered
+                        recovered += 1
+                if len(candidates) < 100:
+                    return recovered
         except SQLAlchemyError:
             raise GradingError(503, "LLM grading recovery persistence is unavailable") from None
 

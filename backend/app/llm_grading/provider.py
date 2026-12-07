@@ -19,6 +19,43 @@ from app.llm_grading.config import LLMGradingSettings, validate_configuration
 from app.llm_grading.errors import ProviderError
 
 
+GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+_GEMINI_SCHEMA_FIELDS = {
+    "type", "enum", "const", "properties", "required", "items", "additionalProperties", "anyOf",
+}
+
+
+def gemini_wire_schema(schema: dict) -> dict:
+    """Build Gemini's structural wire schema. The local validator keeps all constraints."""
+    definitions = schema.get("$defs", {})
+
+    def expand(node, stack=()):
+        if "$ref" in node:
+            ref = node["$ref"]
+            name = ref.removeprefix("#/$defs/") if isinstance(ref, str) else None
+            if len(node) != 1 or name is None or ref != f"#/$defs/{name}" or name not in definitions or name in stack:
+                raise ProviderError("PROVIDER_REQUEST", "Gemini grading schema has an unsupported reference.")
+            return expand(definitions[name], (*stack, name))
+
+        result = {key: value for key, value in node.items() if key in _GEMINI_SCHEMA_FIELDS}
+        if "properties" in result:
+            result["properties"] = {name: expand(value, stack) for name, value in result["properties"].items()}
+        if "items" in result:
+            result["items"] = expand(result["items"], stack)
+        if isinstance(result.get("additionalProperties"), dict):
+            result["additionalProperties"] = expand(result["additionalProperties"], stack)
+        if "anyOf" in result:
+            variants = [expand(branch, stack) for branch in result["anyOf"]]
+            if len(variants) == 2 and variants[1] == {"type": "null"} and set(variants[0]) == {"type"}:
+                result.pop("anyOf")
+                result["type"] = [variants[0]["type"], "null"]
+            else:
+                result["anyOf"] = variants
+        return result
+
+    return expand(schema)
+
+
 @dataclass(frozen=True)
 class ProviderResponse:
     content: str
@@ -74,18 +111,24 @@ class OpenAICompatibleProvider:
 
     def generate(self, messages: list[dict], *, schema: dict) -> ProviderResponse:
         settings = self.settings
+        base_url = settings.base_url.rstrip("/")
+        is_gemini = base_url == GEMINI_OPENAI_BASE_URL
+        if is_gemini:
+            schema = gemini_wire_schema(schema)
         payload = {
             "model": settings.model, "messages": messages,
             "max_completion_tokens": settings.max_output_tokens,
             "response_format": {"type": "json_schema", "json_schema": {
                 "name": "rubric_evaluation", "strict": True, "schema": schema,
             }},
-            "n": 1, "stream": False, "store": False,
+            "n": 1, "stream": False,
         }
+        if not is_gemini:
+            payload["store"] = False
         if settings.temperature is not None:
             payload["temperature"] = settings.temperature
         request = Request(
-            settings.base_url.rstrip("/") + "/chat/completions",
+            base_url + "/chat/completions",
             data=json.dumps(payload, ensure_ascii=True, allow_nan=False).encode("utf-8"),
             headers={"Authorization": "Bearer " + settings.api_key.get_secret_value(),
                      "Content-Type": "application/json", "Accept": "application/json"},

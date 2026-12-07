@@ -21,7 +21,9 @@ from app.models.assignment import Assignment
 from app.models.submission import Submission
 from app.models.test_case import TestCase
 from app.models.objective_grading import ObjectiveGradingRun, ObjectiveTestResult
+from app.models.final_grade import FinalGrade
 from app.models.user import User
+from app.services.grading_configuration import lock_assignment_configuration
 from app.auth.authorization import (
     authenticated_actor, is_student, require_assignment_read, require_assignment_staff,
 )
@@ -42,6 +44,8 @@ def _submission(db: Session, assignment_id: UUID, submission_id: UUID,
                       else require_assignment_read(db, assignment_id, actor))
     except HTTPException as exc:
         raise GradingError(exc.status_code, str(exc.detail)) from None
+    if lock:
+        assignment = lock_assignment_configuration(db, assignment_id)
     query = select(Submission).where(Submission.id == submission_id, Submission.assignment_id == assignment_id)
     if is_student(actor):
         query = query.where(Submission.student_id == actor.id)
@@ -88,6 +92,11 @@ def enqueue_objective_grading(db: Session, assignment_id: UUID, submission_id: U
             raise GradingError(422, "Submission language is not supported by the execution worker") from exc
         if submission.status not in {"SUBMITTED", "FAILED"}:
             raise GradingError(409, "Submission already has pending grading or cannot be regraded in its current state")
+        if db.scalar(select(FinalGrade.id).where(
+            FinalGrade.assignment_id == assignment_id,
+            FinalGrade.submission_id == submission_id,
+        )) is not None:
+            raise GradingError(409, "Finalized submissions cannot be graded again")
         active = db.scalar(select(ObjectiveGradingRun.id).where(
             ObjectiveGradingRun.submission_id == submission_id,
             ObjectiveGradingRun.status.in_([RunStatus.QUEUED, RunStatus.RUNNING]),
@@ -119,6 +128,7 @@ def enqueue_objective_grading(db: Session, assignment_id: UUID, submission_id: U
             error_message=None if tests else "No approved test cases exist for this assignment.",
             engine_version=GRADING_ENGINE_VERSION, comparison_policy_version=COMPARISON_POLICY_VERSION,
             execution_engine_version=EXECUTION_ENGINE_VERSION,
+            configuration_version=assignment.grading_config_version,
             source_sha256=hashlib.sha256(source).hexdigest(), language=submission.language.value,
             previous_submission_status=submission.status,
             execution_settings=execution_settings.model_dump(mode="json"),

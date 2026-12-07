@@ -1,5 +1,6 @@
 """Mock HTTP transport only: these tests never call or evaluate a live model."""
 
+from copy import deepcopy
 from io import BytesIO
 import json
 import socket
@@ -11,7 +12,7 @@ import pytest
 from app.grading.errors import GradingError
 from app.llm_grading.config import LLMGradingSettings, get_llm_grading_settings, validate_configuration
 from app.llm_grading.errors import ProviderError
-from app.llm_grading.provider import OpenAICompatibleProvider, _NoRedirect
+from app.llm_grading.provider import GEMINI_OPENAI_BASE_URL, OpenAICompatibleProvider, _NoRedirect, gemini_wire_schema
 from app.llm_grading.validation import Evaluation
 
 
@@ -50,9 +51,10 @@ def transport(monkeypatch, value=None, error=None):
 
 def test_adapter_single_tool_free_structured_request(monkeypatch, settings):
     captured = transport(monkeypatch, envelope())
+    schema = Evaluation.model_json_schema()
     response = OpenAICompatibleProvider(settings).generate(
         [{"role": "system", "content": "private-prompt"}, {"role": "user", "content": "untrusted-source"}],
-        schema=Evaluation.model_json_schema(),
+        schema=schema,
     )
     assert response.content == "{}" and response.request_id == "request-unit-123"
     assert response.usage == {"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20}
@@ -61,12 +63,65 @@ def test_adapter_single_tool_free_structured_request(monkeypatch, settings):
     assert payload["model"] == "unit-test-model"
     assert payload["response_format"]["type"] == "json_schema"
     assert payload["response_format"]["json_schema"]["strict"] is True
+    assert payload["response_format"]["json_schema"]["schema"] == schema
     assert payload["max_completion_tokens"] == settings.max_output_tokens
     assert payload["temperature"] == 0 and payload["store"] is False
     assert "tools" not in payload and "functions" not in payload
     assert SECRET not in request.data.decode()
     assert captured["timeout"] == settings.timeout_seconds
     assert request.full_url == "https://api.openai.com/v1/chat/completions"
+
+
+def test_gemini_simplifies_only_outbound_schema(monkeypatch, settings):
+    captured = transport(monkeypatch, envelope())
+    settings = settings.model_copy(update={"base_url": GEMINI_OPENAI_BASE_URL + "/"})
+    schema = Evaluation.model_json_schema()
+    original = deepcopy(schema)
+    OpenAICompatibleProvider(settings).generate([], schema=schema)
+    payload = json.loads(captured["request"].data)
+    wire = payload["response_format"]["json_schema"]["schema"]
+    assert "store" not in payload
+    assert payload["response_format"]["json_schema"]["strict"] is True
+    assert payload["max_completion_tokens"] == settings.max_output_tokens
+    assert schema == original
+    assert wire == gemini_wire_schema(schema)
+    stripped = {"$defs", "$ref", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+                "multipleOf", "minItems", "maxItems", "minLength", "maxLength", "format", "title"}
+    assert stripped.isdisjoint(set(recurse_keys(wire)))
+    criterion = wire["properties"]["criteria"]["items"]
+    evidence = criterion["properties"]["evidence"]["items"]
+    assert wire["additionalProperties"] is criterion["additionalProperties"] is evidence["additionalProperties"] is False
+    assert set(evidence["required"]) == {"kind", "line_start", "line_end", "excerpt", "description"}
+    assert evidence["properties"]["kind"]["enum"] == ["DIRECT", "INTERPRETATION", "MISSING"]
+    assert evidence["properties"]["line_start"]["type"] == ["integer", "null"]
+    assert evidence["properties"]["excerpt"]["type"] == ["string", "null"]
+
+
+def recurse_keys(node):
+    for key, value in node.items():
+        yield key
+        if isinstance(value, dict):
+            yield from recurse_keys(value)
+
+
+@pytest.mark.parametrize("url", [
+    "https://generativelanguage.googleapis.com/v1beta/other",
+    "https://generativelanguage.googleapis.com.example.test/v1beta/openai",
+])
+def test_similar_endpoints_keep_original_schema(monkeypatch, settings, url):
+    captured = transport(monkeypatch, envelope())
+    schema = Evaluation.model_json_schema()
+    OpenAICompatibleProvider(settings.model_copy(update={"base_url": url})).generate([], schema=schema)
+    payload = json.loads(captured["request"].data)
+    assert payload["response_format"]["json_schema"]["schema"] == schema
+    assert payload["store"] is False
+
+
+@pytest.mark.parametrize("ref", ["#/$defs/loop", "https://example.test/schema", "#/$defs/missing"])
+def test_gemini_rejects_unsafe_or_unresolved_schema_references(ref):
+    with pytest.raises(ProviderError, match="unsupported reference") as error:
+        gemini_wire_schema({"$defs": {"loop": {"$ref": ref}}, "items": {"$ref": ref}})
+    assert error.value.category == "PROVIDER_REQUEST"
 
 
 def test_nullable_temperature_omits_unsupported_generation_setting(monkeypatch, settings):
