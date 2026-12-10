@@ -41,8 +41,24 @@ Browser tests expect the dev server at port 5173 and Microsoft Edge installed. C
 - API responses are rendered as text/React elements. Authenticated HTML reports are downloaded, never injected into the app.
 - Motion honors `prefers-reduced-motion`; theme, forms, native dialogs, focus outlines, and layouts support keyboard and small-screen use.
 
-## Known backend boundaries
+## Interactive assessment visuals
+
+- Assignment cards offer keyboard-accessible quick views. Dashboard submission activity uses the selected assignment's existing, permission-checked submissions endpoint; live sessions poll every three seconds while this view is mounted. Preview activity remains synthetic and labelled.
+- Grading timelines reflect `QUEUED`, `RUNNING`, and terminal statuses. Compilation and individual test phases are not separately reported by the current API, so the interface does not invent detailed progress or percentages.
+- LLM rubric evidence with valid line ranges links to highlighted source in Monaco. Criterion score bars retain missing marks as unavailable.
+- Reliability charts switch between model/human comparisons and individual completed repeated scores. Expand the chart data table for full submission identifiers and exact values; missing scores are excluded rather than converted to zero.
+- Loading skeletons, confirmation icons, quick-view dialogs, and the decorative login illustration provide visual feedback. Motion respects the operating system's reduced-motion preference; the login code animation is explicitly illustrative.
+
+## API boundaries
 
 See [endpoint-coverage.md](endpoint-coverage.md) for every application route. No user directory, experiment listing, automatic submission grading, student run-code endpoint, refresh-token endpoint, or final-grade publishing is assumed. Objective execution is C++ only. Latest grading means latest attempt, not latest successful score. Null/incomplete scores are not displayed as zero. Metadata and full statistical results remain available in expandable detail sections.
 
 API-facing DTOs are maintained in [src/types.ts](src/types.ts). They have not yet been generated from a running OpenAPI schema; keep them synchronized when backend contracts change.
+
+### User administration
+
+Administrators can open **People & access** in the sidebar to search by name/email, filter by role, page through accounts, create accounts, reset another user's password, and enable/disable non-admin accounts. The first administrator must still be provisioned with the existing operator CLI. Public registration remains student-only; preview mode does not provide administrator access.
+
+The `/admin/users` API checks the persisted active ADMIN identity on every request. Password reset and disabling revoke all target sessions. Passwords are hashed and never returned; directory responses exclude credential fields. Administrator deactivation and self-password reset remain operator CLI tasks to prevent UI lockout. Password delivery is manual through an approved secure channel; no email reset or forced first-login password-change workflow is implemented.
+
+API additions: `GET /admin/users` (q, role, offset, limit), `POST /admin/users`, `POST /admin/users/{id}/password`, `PATCH /admin/users/{id}/status`. No database migration is required.
