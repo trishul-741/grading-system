@@ -44,6 +44,21 @@ from app.services.student_feedback_service import (
 )
 
 
+def get_grade_release(db: Session, assignment_id: UUID, submission_id: UUID, *, actor: User) -> GradeRelease:
+    """Read the persisted release receipt within assignment-manager scope."""
+    try:
+        require_assignment_manage(db, assignment_id, actor)
+        release = db.scalar(select(GradeRelease).where(
+            GradeRelease.assignment_id == assignment_id,
+            GradeRelease.submission_id == submission_id,
+        ))
+        if release is None:
+            raise HTTPException(404, "Grade has not been released")
+        return release
+    except SQLAlchemyError:
+        _fail("RELEASE_STORAGE_UNAVAILABLE", "Grade release storage is unavailable", 503)
+
+
 RELEASE_POLICY_VERSION = "grade-release-13b-v1"
 _MAX_APPLICABLE_REVIEW_CASES = 50
 _REVIEW_REASON_CODES = {

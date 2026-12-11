@@ -4,7 +4,7 @@ This module performs no provider request and owns its short transactions. Each
 submission has at most one active run, including across independent experiments.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 
 from sqlalchemy import select, tuple_
@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.grading.errors import GradingError
 from app.llm_grading.config import LLMGradingSettings
-from app.llm_grading.prompt import detect_adversarial_indicators, PROMPT_VERSION
+from app.llm_grading.prompt import detect_adversarial_indicators, SUPPORTED_PROMPT_VERSIONS
 from app.models import Assignment, Submission
 from app.models.llm_grading import LLMGradingRun
 from app.models.reliability import ExperimentAttempt, ExperimentSubmission, GradingExperiment
@@ -65,7 +65,7 @@ def check_experiment_run(db, run) -> None:
             or run.rubric_sha256 != experiment.rubric_sha256 or run.assignment_snapshot != experiment.assignment_snapshot
             or run.generation_config != experiment.generation_config or run.provider != experiment.provider
             or run.model != experiment.model or run.prompt_version != experiment.prompt_version
-            or experiment.prompt_version != PROMPT_VERSION):
+            or experiment.prompt_version not in SUPPORTED_PROMPT_VERSIONS):
         raise ExperimentInputError("EXPERIMENT_CONFIGURATION", "The grading run does not match its controlled experiment.")
     category = input_change_category(db, experiment, entry)
     if category:
@@ -110,6 +110,8 @@ def _advance_locked(db, experiment) -> int:
             rubric_sha256=experiment.rubric_sha256, assignment_snapshot=experiment.assignment_snapshot,
             source_sha256=entry.source_sha256, language=experiment.assignment_snapshot["language"],
             queued_at=now, completed_at=now if changed else None,
+            retry_deadline_at=(now if changed else now + timedelta(
+                seconds=experiment.generation_config.get("retry_max_elapsed_seconds", 172800))),
             error_category=changed,
             error_message="Experiment inputs changed; no score was assigned." if changed else None,
             adversarial_indicators=detect_adversarial_indicators(entry.source_snapshot),

@@ -1,0 +1,106 @@
+{
+  "capturedAt": "2026-11-26T15:57:19.144Z",
+  "captures": [
+    {
+      "file": "01-login.png",
+      "note": "Application login screen",
+      "url": "http://127.0.0.1:5173/"
+    },
+    {
+      "file": "02-instructor-assignments.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/"
+    },
+    {
+      "file": "03-assignment-overview.png",
+      "note": "Synthetic assignment preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010"
+    },
+    {
+      "file": "04-rubrics.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/rubrics"
+    },
+    {
+      "file": "05-test-cases.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/tests"
+    },
+    {
+      "file": "06-submissions.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/submissions"
+    },
+    {
+      "file": "07-reference-solution.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/reference"
+    },
+    {
+      "file": "08-team.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/tas"
+    },
+    {
+      "file": "09-settings.png",
+      "note": "Synthetic instructor preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/settings"
+    },
+    {
+      "file": "10-experiments.png",
+      "note": "Synthetic experiment preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/experiments"
+    },
+    {
+      "file": "11-experiment-overview.png",
+      "note": "Synthetic experiment preview",
+      "url": "http://127.0.0.1:5173/experiment/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000070"
+    },
+    {
+      "file": "12-reliability-analysis.png",
+      "note": "Synthetic data; not empirical research results",
+      "url": "http://127.0.0.1:5173/experiment/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000070/analysis"
+    },
+    {
+      "file": "13-human-evaluation.png",
+      "note": "Synthetic data; not empirical research results",
+      "url": "http://127.0.0.1:5173/experiment/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000070/human"
+    },
+    {
+      "file": "14-adversarial-review.png",
+      "note": "Synthetic data; not empirical research results",
+      "url": "http://127.0.0.1:5173/experiment/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000070/adversarial"
+    },
+    {
+      "file": "15-student-assignments.png",
+      "note": "Synthetic student preview",
+      "url": "http://127.0.0.1:5173/"
+    },
+    {
+      "file": "16-code-workspace.png",
+      "note": "Synthetic student preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/solve"
+    },
+    {
+      "file": "17-student-submissions.png",
+      "note": "Synthetic student preview",
+      "url": "http://127.0.0.1:5173/assignments/00000000-0000-4000-8000-000000000010/submissions"
+    },
+    {
+      "file": "18-student-result.png",
+      "note": "Synthetic student result; not a live grading run",
+      "url": "http://127.0.0.1:5173/submission/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000040"
+    },
+    {
+      "file": "19-objective-grading.png",
+      "note": "Synthetic objective grading preview",
+      "url": "http://127.0.0.1:5173/submission/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000040"
+    },
+    {
+      "file": "20-llm-grading.png",
+      "note": "Synthetic LLM response; not live model output",
+      "url": "http://127.0.0.1:5173/submission/00000000-0000-4000-8000-000000000010/00000000-0000-4000-8000-000000000040"
+    }
+  ],
+  "browserErrors": []
+}

@@ -224,6 +224,21 @@ def _prepared_grade(db_session, records, actor, sources, *, objective_passed=Tru
     }
 
 
+def test_release_receipt_can_be_read_after_reload_and_is_manager_scoped(client, token_for, db_session, objective_records, users):
+    context = _prepared_grade(db_session, objective_records, users["instructor"], ["OBJECTIVE"])
+    path = f"/assignments/{objective_records.assignment.id}/submissions/{objective_records.submission.id}/final-grade/release"
+    assert client.get(path).status_code == 404
+    published = client.post(path, json={"final_grade_id": str(context["final_grade"].id)})
+    assert published.status_code == 200, published.text
+    receipt = client.get(path)
+    assert receipt.status_code == 200
+    assert receipt.json()["id"] == published.json()["id"]
+    assert receipt.headers["cache-control"] == "no-store"
+    assert db_session.query(GradeRelease).count() == 1
+    client.headers["Authorization"] = "Bearer " + token_for(users["student"])
+    assert client.get(path).status_code == 403
+
+
 def _add_case(db_session, grade_context, actor, *, key_suffix="one", **overrides):
     grade = grade_context["final_grade"]
     rubric = grade_context["rubrics"]["LLM"]

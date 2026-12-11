@@ -17,6 +17,7 @@ from app.models.user import User
 from app.reliability.evidence import EvidenceSource
 from app.services.grade_aggregation_service import (
     GradeAggregationWorkflowError,
+    PersistedGradeCandidate,
     _assess_persisted_grade_candidate,
 )
 from app.services.grading_configuration import lock_assignment_configuration
@@ -50,6 +51,28 @@ def _request_fingerprint(
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+
+
+def preview_persisted_grade(
+    db: Session, assignment_id: UUID, submission_id: UUID, *,
+    objective_run_id: UUID | None, llm_run_id: UUID | None, actor: User,
+) -> PersistedGradeCandidate:
+    """Validate finalization requirements and return a read-only grade proposal."""
+    if db.new or db.dirty or db.deleted:
+        _fail("SESSION_NOT_CLEAN", "Grade preview requires a session with no pending changes")
+    try:
+        require_assignment_manage(db, assignment_id, actor)
+        assessment = _assess_persisted_grade_candidate(
+            db, assignment_id, submission_id, objective_run_id=objective_run_id,
+            llm_run_id=llm_run_id, actor=actor, require_submitted=True,
+        )
+        if has_active_grading_work(db, assignment_id, submission_id):
+            _fail("ACTIVE_GRADING_WORK", "Active grading work blocks grade approval")
+        return assessment.candidate
+    except SQLAlchemyError:
+        _fail("FINAL_GRADE_STORAGE_UNAVAILABLE", "Grade preview storage is unavailable", 503)
+    finally:
+        db.rollback()
 
 
 def finalize_persisted_grade(

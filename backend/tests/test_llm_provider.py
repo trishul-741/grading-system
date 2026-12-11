@@ -21,7 +21,10 @@ SECRET = "private-provider-key-do-not-leak"
 
 @pytest.fixture
 def settings():
-    return LLMGradingSettings(provider="openai_compatible", model="unit-test-model", api_key=SECRET)
+    return LLMGradingSettings(
+        provider="openai_compatible", model="unit-test-model", api_key=SECRET,
+        base_url="https://api.openai.com/v1", temperature=0,
+    )
 
 
 class Response(BytesIO):
@@ -97,6 +100,27 @@ def test_gemini_simplifies_only_outbound_schema(monkeypatch, settings):
     assert evidence["properties"]["excerpt"]["type"] == ["string", "null"]
 
 
+def test_groq_uses_strict_rubric_schema_without_storage_parameter(monkeypatch, settings):
+    captured = transport(monkeypatch, envelope())
+    settings = settings.model_copy(update={
+        "base_url": "https://api.groq.com/openai/v1/",
+        "model": "qwen/qwen3.8-27b",
+    })
+    schema = Evaluation.model_json_schema()
+    OpenAICompatibleProvider(settings).generate([], schema=schema)
+    request = captured["request"]
+    payload = json.loads(request.data)
+
+    assert request.full_url == "https://api.groq.com/openai/v1/chat/completions"
+    assert request.get_header("User-agent") == "GradeLab/1.0"
+    assert payload["model"] == "qwen/qwen3.8-27b"
+    assert "store" not in payload
+    assert payload["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {"name": "rubric_evaluation", "strict": True, "schema": schema},
+    }
+
+
 def recurse_keys(node):
     for key, value in node.items():
         yield key
@@ -156,6 +180,51 @@ def test_safe_provider_error_classifications(monkeypatch, settings, code, catego
     assert caught.value.__cause__ is None
 
 
+@pytest.mark.parametrize("header,delay,retryable", [
+    ("30", 30, True), ("0.5", 0.5, True), ("60", 60, True),
+    ("61", 61, True), ("86400", 86400, True),
+    ("NaN", None, True), ("inf", None, True), ("-1", None, True),
+    ("invalid", None, True),
+])
+def test_rate_limit_cooldown_is_bounded(monkeypatch, settings, header, delay, retryable):
+    error = HTTPError("https://api.example.com", 429, "limited",
+                      {"Retry-After": header}, BytesIO(b"private"))
+    transport(monkeypatch, error=error)
+    with pytest.raises(ProviderError) as caught:
+        OpenAICompatibleProvider(settings).generate([], schema={})
+    assert caught.value.retry_after_seconds == delay
+    assert caught.value.retryable is retryable
+    assert caught.value.category == "PROVIDER_RATE_LIMIT"
+
+
+def test_quota_headers_are_allowlisted(monkeypatch, settings):
+    monkeypatch.setattr(Response, "headers", {
+        "x-ratelimit-remaining-requests": "999", "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-remaining-tokens": "7000", "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-reset-requests": "23h59m1.5s", "x-ratelimit-reset-tokens": "500ms",
+        "authorization": SECRET,
+    })
+    transport(monkeypatch, envelope())
+    response = OpenAICompatibleProvider(settings).generate([], schema={})
+    assert response.quota == {"remaining_requests": 999, "limit_requests": 1000,
+                              "remaining_tokens": 7000, "limit_tokens": 8000,
+                              "reset_requests_seconds": 86341.5, "reset_tokens_seconds": 0.5}
+    assert SECRET not in json.dumps(response.quota)
+
+
+def test_http_date_retry_after_is_accepted(monkeypatch, settings):
+    from datetime import datetime, timedelta, timezone
+    from email.utils import format_datetime
+
+    header = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=120), usegmt=True)
+    error = HTTPError("https://api.example.com", 429, "limited", {"Retry-After": header}, BytesIO())
+    transport(monkeypatch, error=error)
+    with pytest.raises(ProviderError) as caught:
+        OpenAICompatibleProvider(settings).generate([], schema={})
+    assert 118 <= caught.value.retry_after_seconds <= 120
+    assert caught.value.http_status == 429
+
+
 @pytest.mark.parametrize("error,category", [
     (socket.timeout(SECRET), "PROVIDER_TIMEOUT"),
     (URLError(socket.timeout(SECRET)), "PROVIDER_TIMEOUT"),
@@ -167,6 +236,39 @@ def test_network_errors_are_safe_and_retryable(monkeypatch, settings, error, cat
     with pytest.raises(ProviderError) as caught:
         OpenAICompatibleProvider(settings).generate([], schema={})
     assert caught.value.category == category and caught.value.retryable
+    assert SECRET not in str(caught.value)
+
+
+def test_groq_json_generation_failure_is_retryable_and_retains_safe_evidence(monkeypatch, settings):
+    import hashlib
+
+    settings = settings.model_copy(update={"base_url": "https://api.groq.com/openai/v1"})
+    body = json.dumps({"error": {"code": "json_validate_failed", "failed_generation": SECRET}}).encode()
+    error = HTTPError("https://api.groq.com/openai/v1/chat/completions", 400, SECRET,
+                      {"x-request-id": "request-generation-1"}, BytesIO(body))
+    transport(monkeypatch, error=error)
+    with pytest.raises(ProviderError) as caught:
+        OpenAICompatibleProvider(settings).generate([], schema={})
+    assert caught.value.category == "PROVIDER_JSON_VALIDATION"
+    assert caught.value.retryable
+    assert caught.value.http_status == 400
+    assert caught.value.request_id == "request-generation-1"
+    assert caught.value.response_sha256 == hashlib.sha256(body).hexdigest()
+    assert SECRET not in str(caught.value)
+
+
+@pytest.mark.parametrize("body", [
+    b'{"error":{"code":"invalid_request_error"}}', b"invalid JSON", b"[]",
+    b'{"error":{"code":"json_validate_failed","failed_generation":"' + b"x" * 65536 + b'"}}',
+])
+def test_other_or_oversized_groq_request_errors_stop_without_retry(monkeypatch, settings, body):
+    settings = settings.model_copy(update={"base_url": "https://api.groq.com/openai/v1"})
+    error = HTTPError("https://api.groq.com/openai/v1/chat/completions", 400, SECRET, {}, BytesIO(body))
+    transport(monkeypatch, error=error)
+    with pytest.raises(ProviderError) as caught:
+        OpenAICompatibleProvider(settings).generate([], schema={})
+    assert caught.value.category == "PROVIDER_REQUEST"
+    assert not caught.value.retryable
     assert SECRET not in str(caught.value)
 
 

@@ -9,7 +9,12 @@ export function EvidenceWarning({criterion}:{criterion:Criterion}) {
 
 export function RunWarnings({run}:{run:GradingRun}) {
   const indicators = Array.isArray(run.adversarial_indicators) ? run.adversarial_indicators : [];
-  return <>{indicators.length > 0 && <Notice>Potential adversarial content reported by the model. These indicators require human review and do not establish misconduct or automatically change grades.<ul>{indicators.map((item,i)=><li key={i}>{typeof item === 'string' ? item : JSON.stringify(item)}</li>)}</ul></Notice>}</>;
+  const retryAt = typeof run.next_attempt_at === 'string' ? run.next_attempt_at : null;
+  return <>
+    {run.status === 'QUEUED' && retryAt && <Notice>Waiting for provider availability. The next retry is scheduled for {new Date(retryAt).toLocaleString()}. Earlier request failures are retained in the run history.</Notice>}
+    {run.status === 'FAILED' && run.failure_kind === 'PROVIDER' && <Notice>Provider requests could not complete within the retry budget. This run has no grading score.</Notice>}
+    {indicators.length > 0 && <Notice>Potential adversarial content reported by the model. These indicators require human review and do not establish misconduct or automatically change grades.<ul>{indicators.map((item,i)=><li key={i}>{typeof item === 'string' ? item : JSON.stringify(item)}</li>)}</ul></Notice>}
+  </>;
 }
 
 export function validateExperimentSelection(count:number,repetitions:number,boundaries?:number[]):string|null {

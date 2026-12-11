@@ -34,6 +34,24 @@ class FinalGradeResponse(BaseModel):
     finalized_at: datetime
 
 
+class FinalGradePreviewComponent(BaseModel):
+    source: str
+    run_id: UUID
+    rubric_weight: Decimal
+    score_percentage: Decimal
+    weighted_contribution: Decimal
+
+
+class FinalGradePreviewResponse(BaseModel):
+    final_percentage: Decimal = Field(ge=0, le=100)
+    configuration_version: int = Field(ge=1)
+    approval_id: UUID
+    objective_run_id: UUID | None
+    llm_run_id: UUID | None
+    components: list[FinalGradePreviewComponent]
+    checks: list[str]
+
+
 class GradeReleaseRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 

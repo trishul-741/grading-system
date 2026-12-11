@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ApiError } from './api';
-import { AggregationSettings, GradeOutcome, buildMappings, canManageGrades, isMissingGrade } from './GradeManagement';
+import { AggregationSettings, GradeOutcome, buildMappings, canManageGrades, finalizationBlocker, isMissingGrade, suggestedMapping } from './GradeManagement';
 import { EscalationReviews } from './EscalationReviews';
 import { SessionContext } from './ui';
 import type { Assignment, Rubric, TestCase, User } from './types';
@@ -11,6 +11,30 @@ const rubrics = [{ id: 'test', evaluation_type: 'TEST' }, { id: 'llm', evaluatio
 const tests = [{ id: 'approved', status: 'APPROVED' }, { id: 'draft', status: 'DRAFT' }] as TestCase[];
 function form() { const d = new FormData(); for (const id of ['test', 'llm']) { d.set(`scope-${id}`, id); d.set(`statement-${id}`, `Measures ${id}`); } return d; }
 describe('grade workflow contracts', () => {
+  it('requires the current approval before offering finalization', () => {
+    expect(finalizationBlocker({ configuration_version: 11, aggregation_approval: null, engines: [] })).toContain('Approve');
+    expect(finalizationBlocker({ configuration_version: 11, aggregation_approval: { id: 'approval', configuration_version: 10 }, engines: [] })).toContain('Approve');
+  });
+  it('requires completed runs from the approved configuration', () => {
+    const workflow = { configuration_version: 12, aggregation_approval: { id: 'approval', configuration_version: 12 }, engines: [{ engine: 'LLM' as const, required: true, latest_run: { id: 'run', status: 'COMPLETED', configuration_version: 11 } }] };
+    expect(finalizationBlocker(workflow)).toContain('again for approved configuration 12');
+    workflow.engines[0].latest_run.configuration_version = 12;
+    workflow.engines[0].latest_run.status = 'RUNNING';
+    expect(finalizationBlocker(workflow)).toContain('Complete');
+    workflow.engines[0].latest_run.status = 'COMPLETED';
+    expect(finalizationBlocker(workflow)).toBeNull();
+  });
+  it('checks only required engines and rejects an empty grading configuration', () => {
+    const workflow = { configuration_version: 12, aggregation_approval: { id: 'approval', configuration_version: 12 }, engines: [{ engine: 'OBJECTIVE' as const, required: false, latest_run: null }] };
+    expect(finalizationBlocker(workflow)).toContain('Configure');
+    expect(finalizationBlocker({ ...workflow, engines: [...workflow.engines, { engine: 'LLM', required: true, latest_run: { id: 'run', status: 'COMPLETED', configuration_version: 12 } }] })).toBeNull();
+  });
+  it('suggests editable unique scope identifiers from the rubric', () => {
+    const rubric = { id: '12345678-abcd', criterion: 'Time complexity', description: 'Assess overall time complexity.' } as Rubric;
+    expect(suggestedMapping(rubric)).toEqual({ scopes: 'time-complexity-12345678', statement: rubric.description });
+    expect(suggestedMapping({ ...rubric, id: '87654321-abcd' }).scopes).not.toBe(suggestedMapping(rubric).scopes);
+    expect(suggestedMapping(rubric, { criterion_id: rubric.id, source: 'LLM', objective_test_ids: [], semantic_scope_ids: ['reviewed-scope'], semantic_scope_statement: 'Reviewed statement' })).toEqual({ scopes: 'reviewed-scope', statement: 'Reviewed statement' });
+  });
   it('maps only approved tests, all of them, to TEST criteria', () => {
     const mappings = buildMappings(rubrics, [...tests, { id: 'second', status: 'APPROVED' } as TestCase], form());
     expect(mappings[0].source).toBe('OBJECTIVE');

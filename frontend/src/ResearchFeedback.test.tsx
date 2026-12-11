@@ -37,4 +37,12 @@ describe('research result safeguards',()=>{
     expect(html).toContain('<td>0</td>');
     expect(html).toContain('Too few pairs');
   });
+  it('shows deferred provider retries and distinguishes exhausted provider requests',()=>{
+    const pending = {status:'QUEUED',next_attempt_at:'2026-12-11T10:00:00Z'} as unknown as GradingRun;
+    expect(renderToStaticMarkup(<RunWarnings run={pending}/>)).toContain('next retry is scheduled');
+    const failed = {status:'FAILED',failure_kind:'PROVIDER'} as unknown as GradingRun;
+    expect(renderToStaticMarkup(<RunWarnings run={failed}/>)).toContain('no grading score');
+    const completed = {...pending,status:'COMPLETED'};
+    expect(renderToStaticMarkup(<RunWarnings run={completed}/>)).toBe('');
+  });
 });

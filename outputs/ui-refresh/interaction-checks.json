@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-01T18:08:34.928Z",
+  "checks": [
+    "Submission activity is populated in labelled preview",
+    "Quick view opens and Escape closes it",
+    "Completed pipeline, rubric meters and source highlighting work",
+    "Repeated score chart switches and exposes exact numeric data",
+    "Mobile analysis has no horizontal page overflow",
+    "Reduced motion disables card animations"
+  ],
+  "browserErrors": [],
+  "data": "Built-in synthetic preview"
+}

@@ -366,7 +366,7 @@ def enqueue_second_completed_run(db_session, records, users, settings, rubric):
         records.assignment.id,
         records.submission.id,
         actor=users["instructor"],
-        settings=settings,
+        settings=settings.model_copy(update={"temperature": 0.5}),
     )
     run.status = "COMPLETED"
     run.completed_at = datetime.now(timezone.utc)

@@ -38,6 +38,9 @@ class LLMGradingRun(Base):
               sqlite_where=text("status IN ('QUEUED', 'RUNNING')")),
         Index("ix_llm_runs_submission_queued", "submission_id", "queued_at"),
         Index("ix_llm_runs_status_queued", "status", "queued_at"),
+        Index("uq_llm_success_identity", "identity_key", unique=True,
+              postgresql_where=text("status = 'COMPLETED' AND identity_key IS NOT NULL"),
+              sqlite_where=text("status = 'COMPLETED' AND identity_key IS NOT NULL")),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -67,6 +70,13 @@ class LLMGradingRun(Base):
     adversarial_indicators = Column(JSON, nullable=False, default=list)
     attempt_count = Column(Integer, nullable=False, default=0)
     claim_token = Column(UUID(as_uuid=True), nullable=True)
+    identity_key = Column(String(64), nullable=True)
+    next_attempt_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    retry_deadline_at = Column(DateTime(timezone=True), nullable=True)
+    provider_attempt_count = Column(Integer, nullable=False, default=0, server_default="0")
+    validation_failure_count = Column(Integer, nullable=False, default=0, server_default="0")
+    failure_kind = Column(String(16), nullable=True)
+    quota_snapshot = Column(JSON, nullable=True)
     llm_raw_score = Column(Numeric(14, 2), nullable=True)
     llm_maximum_score = Column(Numeric(14, 2), nullable=True)
     llm_percentage = Column(Numeric(7, 4), nullable=True)
@@ -76,6 +86,40 @@ class LLMGradingRun(Base):
     results = relationship("LLMCriterionResult", back_populates="grading_run",
                            order_by="LLMCriterionResult.position",
                            cascade="all, delete-orphan", passive_deletes=True)
+    attempts = relationship("LLMProviderAttempt", order_by="LLMProviderAttempt.number",
+                            cascade="all, delete-orphan", passive_deletes=True)
+
+
+class LLMProviderAttempt(Base):
+    __tablename__ = "llm_provider_attempts"
+    __table_args__ = (UniqueConstraint("run_id", "number", name="uq_llm_provider_attempt_number"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    run_id = Column(UUID(as_uuid=True), ForeignKey("llm_grading_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    number = Column(Integer, nullable=False)
+    started_at = Column(DateTime(timezone=True), nullable=False)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    outcome = Column(String(32), nullable=False, default="STARTED")
+    error_category = Column(String(64), nullable=True)
+    error_message = Column(String(256), nullable=True)
+    http_status = Column(Integer, nullable=True)
+    retryable = Column(Boolean, nullable=True)
+    retry_after_seconds = Column(Numeric(16, 3), nullable=True)
+    request_id = Column(String(128), nullable=True)
+    duration_ms = Column(Integer, nullable=True)
+    token_usage = Column(JSON, nullable=True)
+    quota_snapshot = Column(JSON, nullable=True)
+    response_sha256 = Column(String(64), nullable=True)
+
+
+class LLMProviderQuota(Base):
+    """Shared cooldown for workers using the same endpoint and credential."""
+    __tablename__ = "llm_provider_quotas"
+
+    scope_key = Column(String(64), primary_key=True)
+    blocked_until = Column(DateTime(timezone=True), nullable=True)
+    observed_at = Column(DateTime(timezone=True), nullable=True)
+    quota_snapshot = Column(JSON, nullable=True)
 
 
 class LLMCriterionResult(Base):

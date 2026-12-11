@@ -12,3 +12,89 @@
 @media(pointer:coarse){.icon-button{min-width:44px;min-height:44px}.filter-tabs button{min-height:44px}input:not([type=checkbox]),textarea,select{font-size:16px}.text-button{min-height:44px}.row-actions .button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.indeterminate{width:100%;opacity:.6}}
 .auth-switch{display:flex;background:var(--bg);padding:5px;border-radius:12px;margin:24px 0;gap:5px}.auth-switch button{flex:1;border:0;padding:12px;border-radius:9px;background:transparent;color:inherit;cursor:pointer;transition:background .2s,box-shadow .2s}.auth-switch button[aria-pressed=true]{background:var(--surface,#fff);box-shadow:0 2px 8px #0001;color:#7052db}.auth-fields{border:0;margin:0;padding:0;min-width:0}.password-field{position:relative}.password-field input{padding-right:48px;width:100%}.password-field button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;cursor:pointer;padding:5px}.password-meter{height:4px;border-radius:4px;background:#e6e3ef;overflow:hidden}.password-meter span{display:block;height:100%;background:#7660da;transition:width .25s}.auth-fields:disabled{opacity:.7}
+
+.workflow-engines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.engine-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.engine-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.engine-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.engine-card-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.engine-card-heading h3 { font-size: 14px; }
+.engine-requirement { margin-top: 3px; font-size: 11px; color: var(--muted); }
+.engine-metadata {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle);
+}
+.engine-metadata dt { margin-bottom: 7px; font-size: 11px; color: var(--muted); }
+.engine-metadata dd { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.engine-metadata .engine-config-ready { color: var(--green); }
+.engine-run-details { font-size: 11px; color: var(--muted); }
+.engine-run-details summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; padding: 2px 0; }
+.engine-run-details summary::-webkit-details-marker { display: none; }
+.engine-run-details[open] summary svg { transform: rotate(180deg); }
+.engine-run-details > div { display: grid; gap: 7px; margin-top: 12px; }
+.engine-run-details code { color: var(--text); font-size: 11px; overflow-wrap: anywhere; user-select: all; }
+.engine-no-run { font-size: 11px; color: var(--muted); }
+.engine-blockers { display: flex; align-items: flex-start; gap: 9px; font-size: 11px; line-height: 1.7; color: var(--muted); }
+.engine-blockers > svg { margin-top: 2px; }
+.engine-blockers ul { margin: 0; padding: 0; list-style: none; }
+.engine-blockers li + li { margin-top: 7px; }
+.engine-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: auto;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+}
+.engine-card-actions .button { min-height: 42px; }
+.engine-card .engine-card-actions .button.primary:disabled { background: var(--subtle); border-color: var(--line); color: var(--muted); box-shadow: none; opacity: 1; }
+.engine-card-actions .text-button { justify-content: center; min-height: 28px; padding: 0; }
+@container (max-width: 330px) {
+  .engine-card-header { flex-direction: column; }
+}
+@media (max-width: 760px) {
+  .workflow-engines { grid-template-columns: 1fr; gap: 16px; }
+  .engine-card { padding: 18px; gap: 18px; }
+}

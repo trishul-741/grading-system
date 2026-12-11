@@ -81,7 +81,7 @@ class LLMDataset:
 @pytest.fixture
 def llm_dataset(llm_postgres_engine) -> Iterator[LLMDataset]:
     from app.models import Assignment, Rubric, Submission, User
-    from app.models.llm_grading import LLMGradingRun, LLMCriterionResult
+    from app.models.llm_grading import LLMGradingRun, LLMCriterionResult, LLMProviderQuota
 
     data = LLMDataset(llm_postgres_engine, *(uuid4() for _ in range(5)))
     marker = uuid4().hex
@@ -128,6 +128,8 @@ def llm_dataset(llm_postgres_engine) -> Iterator[LLMDataset]:
             db.execute(delete(Submission).where(Submission.id == data.submission_id))
             db.execute(delete(Assignment).where(Assignment.id == data.assignment_id))
             db.execute(delete(User).where(User.id.in_([data.instructor_id, data.student_id])))
+            scope = worker(data, MockProvider(data.criterion_id))._quota_scope
+            db.execute(delete(LLMProviderQuota).where(LLMProviderQuota.scope_key == scope))
             db.commit()
 
 
@@ -303,5 +305,45 @@ def test_postgres_stale_worker_recovery_keeps_null_scores(llm_dataset):
     assert instance.recover_stale_runs() >= 1
     with Session(llm_dataset.engine) as db:
         run = db.get(LLMGradingRun, identity)
-        assert run.status == "FAILED" and run.error_category == "WORKER_INTERRUPTED"
+        assert run.status == "QUEUED" and run.error_category == "WORKER_INTERRUPTED"
         assert run.llm_raw_score is None and not run.results
+
+
+def test_postgres_deferred_retry_keeps_evidence_and_run_identity(llm_dataset, monkeypatch):
+    import app.llm_grading.worker as worker_module
+    from app.llm_grading.errors import ProviderError
+    from app.models.llm_grading import LLMGradingRun
+
+    now = datetime.now(timezone.utc) + timedelta(seconds=1)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    monkeypatch.setattr(worker_module, "datetime", Clock)
+    identity = queue(llm_dataset)
+
+    class Provider(MockProvider):
+        def generate(self, messages, *, schema):
+            if self.calls == 0:
+                self.calls += 1
+                raise ProviderError("PROVIDER_RATE_LIMIT", "limited", True, 120,
+                                    http_status=429, request_id="original-429-request")
+            return super().generate(messages, schema=schema)
+
+    provider = Provider(llm_dataset.criterion_id)
+    assert worker(llm_dataset, provider).run_once()
+    restarted = worker(llm_dataset, provider)
+    assert not restarted.run_once()
+    now += timedelta(seconds=120)
+    assert restarted.run_once()
+    with Session(llm_dataset.engine) as db:
+        run = db.get(LLMGradingRun, identity)
+        assert run.status == "COMPLETED" and run.attempt_count == 2
+        assert run.attempts[0].http_status == 429
+        assert run.attempts[0].request_id == "original-429-request"
+        assert run.attempts[1].outcome == "VALIDATED"
+        assert len(run.results) == 1
+    assert not restarted.run_once()
+    assert provider.calls == 2

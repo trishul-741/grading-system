@@ -1,0 +1,16 @@
+{
+  "source": "Previously recorded test execution in this project session; not a fresh test run.",
+  "backend": {
+    "passed": 630,
+    "failed": 3,
+    "setup_errors": 23,
+    "skipped": 4
+  },
+  "frontend_unit": {
+    "passed": 11
+  },
+  "browser": {
+    "passed": 5
+  },
+  "limitations": "Browser checks include synthetic preview data and mocked API interactions. These are software validation results, not LLM grading accuracy or human agreement measurements."
+}

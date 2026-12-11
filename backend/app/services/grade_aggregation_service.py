@@ -312,6 +312,17 @@ def approve_grade_aggregation_configuration(
             "mapping": mapping_snapshot,
             "policy_version": AGGREGATION_POLICY_VERSION,
         })
+        current_approval = db.scalar(select(GradeAggregationApproval).where(
+            GradeAggregationApproval.assignment_id == assignment.id,
+            GradeAggregationApproval.configuration_version == assignment.grading_config_version,
+        ))
+        if (current_approval is not None
+                and current_approval.configuration_sha256 == fingerprint
+                and current_approval.semantic_non_overlap_confirmed is True
+                and current_approval.policy_version == AGGREGATION_POLICY_VERSION):
+            db.commit()
+            db.refresh(current_approval)
+            return current_approval
         version = advance_grading_configuration_version(assignment)
         approval = GradeAggregationApproval(
             id=uuid4(),

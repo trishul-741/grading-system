@@ -503,6 +503,65 @@ def test_mapping_approval_reuses_existing_assignment_manage_scope(
         approve(db_session, objective_records.assignment, [rubric], [first], users[role])
 
 
+def test_identical_mapping_reapproval_preserves_version_and_completed_evidence(db_session, objective_records, users):
+    rubrics, approval, objective, llm = prepare_combined(db_session, objective_records, users)
+    original_id, original_version = approval.id, approval.configuration_version
+    tests = objective_records.assignment.test_cases
+    repeated = approve(db_session, objective_records.assignment, rubrics, tests, users["instructor"])
+    assert repeated.id == original_id
+    assert repeated.configuration_version == original_version
+    assert objective_records.assignment.grading_config_version == original_version
+    assert db_session.query(GradeAggregationApproval).count() == 1
+    assert candidate(db_session, objective_records, users, objective, llm).candidate.percentage == Decimal("68.00")
+
+    changed = approve(db_session, objective_records.assignment, rubrics, tests, users["instructor"],
+                      scopes={rubrics[0].id: ("revised-correctness-scope",)})
+    assert changed.id != original_id
+    assert changed.configuration_version == original_version + 1
+    with pytest.raises(GradeAggregationWorkflowError):
+        candidate(db_session, objective_records, users, objective, llm)
+
+
+def test_final_grade_preview_is_read_only_and_rechecks_requirements(client, db_session, objective_records, users):
+    _, approval, objective, llm = prepare_combined(db_session, objective_records, users)
+    path = f"/assignments/{objective_records.assignment.id}/submissions/{objective_records.submission.id}/final-grade/preview"
+    selection = {"objective_run_id": str(objective.id), "llm_run_id": str(llm.id)}
+    preview = client.post(path, json=selection)
+    assert preview.status_code == 200, preview.text
+    data = preview.json()
+    assert data["final_percentage"] == "68.00"
+    assert data["configuration_version"] == approval.configuration_version
+    assert data["approval_id"] == str(approval.id)
+    assert len(data["checks"]) == 6
+    assert {component["source"] for component in data["components"]} == {"OBJECTIVE", "LLM"}
+    assert preview.headers["cache-control"] == "no-store"
+    assert db_session.query(FinalGrade).count() == 0
+
+    add_objective_run(db_session, objective_records, approval.configuration_version, status=RunStatus.RUNNING)
+    blocked = client.post(path, json=selection)
+    assert blocked.status_code == 409, blocked.text
+    assert "Active grading work" in blocked.text
+    assert db_session.query(FinalGrade).count() == 0
+
+
+@pytest.mark.parametrize("role", ["student", "ta", "other_instructor"])
+def test_final_grade_preview_requires_assignment_manager(client, token_for, db_session, objective_records, users, role):
+    _, _, objective, llm = prepare_combined(db_session, objective_records, users)
+    path = f"/assignments/{objective_records.assignment.id}/submissions/{objective_records.submission.id}/final-grade/preview"
+    client.headers["Authorization"] = "Bearer " + token_for(users[role])
+    denied = client.post(path, json={"objective_run_id": str(objective.id), "llm_run_id": str(llm.id)})
+    assert denied.status_code in (403, 404)
+    assert db_session.query(FinalGrade).count() == 0
+
+
+def test_preview_rejects_client_supplied_grade(client, db_session, objective_records, users):
+    _, _, objective, llm = prepare_combined(db_session, objective_records, users)
+    path = f"/assignments/{objective_records.assignment.id}/submissions/{objective_records.submission.id}/final-grade/preview"
+    response = client.post(path, json={"objective_run_id": str(objective.id), "llm_run_id": str(llm.id), "final_percentage": 100})
+    assert response.status_code == 422
+    assert db_session.query(FinalGrade).count() == 0
+
+
 def test_mapping_approval_records_author_and_is_immutable(db_session, objective_records, users):
     test = objective_records.add_test("a", "a")
     (rubric,) = add_rubrics(db_session, objective_records.assignment, [

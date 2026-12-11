@@ -31,7 +31,8 @@ from app.services.experiment_service import (
 @pytest.fixture
 def experiment_settings():
     return LLMGradingSettings(provider="openai_compatible", model="synthetic-test-model",
-                              api_key="test-only-experiment-credential", retry_base_seconds=0)
+                              api_key="test-only-experiment-credential", retry_base_seconds=0,
+                              temperature=0)
 
 
 @pytest.fixture
@@ -129,6 +130,35 @@ def test_duplicate_start_cannot_create_duplicate_attempts(db_session, experiment
     assert conflict.value.status_code == 409
     assert len(list(db_session.scalars(select(ExperimentAttempt)))) == 5
     assert len(list(db_session.scalars(select(LLMGradingRun)))) == 1
+
+
+def test_rate_limited_repetition_resumes_before_next_repetition(
+    db_session, experiment_dataset, users, experiment_settings,
+):
+    from app.models.llm_grading import LLMProviderQuota
+
+    exp = create(db_session, experiment_dataset, users, experiment_settings, repetitions=2)
+    start_experiment(db_session, exp.assignment_id, exp.id, actor=users["instructor"])
+    provider = Provider(experiment_dataset.rubric.id, [
+        ProviderError("PROVIDER_RATE_LIMIT", "limited", True, 120, http_status=429), 8, 8,
+    ])
+    assert worker(db_session, experiment_settings, provider).run_once()
+    exp = get_experiment(db_session, exp.assignment_id, exp.id, actor=users["instructor"])
+    first_id = exp.entries[0].attempts[0].run_id
+    assert exp.status == "RUNNING" and exp.entries[0].attempts[0].status == "ENQUEUED"
+    assert exp.entries[0].attempts[1].status == "PENDING"
+    assert not worker(db_session, experiment_settings, provider).run_once()
+    run = db_session.get(LLMGradingRun, first_id)
+    run.next_attempt_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+    db_session.scalar(select(LLMProviderQuota)).blocked_until = run.next_attempt_at
+    db_session.commit()
+    assert worker(db_session, experiment_settings, provider).run_once()
+    assert worker(db_session, experiment_settings, provider).run_once()
+    exp = get_experiment(db_session, exp.assignment_id, exp.id, actor=users["instructor"])
+    assert exp.status == "COMPLETED"
+    assert exp.entries[0].attempts[0].run_id == first_id
+    assert len({attempt.run_id for attempt in exp.entries[0].attempts}) == 2
+    assert len(provider.calls) == 3
 
 
 def test_blocked_first_page_does_not_starve_later_experiments(
