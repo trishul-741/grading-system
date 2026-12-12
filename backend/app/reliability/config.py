@@ -8,6 +8,7 @@ from app.llm_grading.config import LLMGradingSettings, validate_configuration
 
 GENERATION_CONFIG_VERSION = "generation-v1"
 _CONFIG_FIELDS = set(LLMGradingSettings.model_fields) - {"api_key"}
+_LEGACY_DEFAULTS = {"retry_max_delay_seconds": 86400, "retry_max_elapsed_seconds": 172800}
 
 
 def generation_snapshot(settings: LLMGradingSettings) -> dict:
@@ -23,6 +24,8 @@ def settings_for_snapshot(snapshot: dict, runtime: LLMGradingSettings) -> LLMGra
     Operators must retain the experiment endpoint while queued jobs are pending.
     """
     try:
+        if isinstance(snapshot, dict):
+            snapshot = {**_LEGACY_DEFAULTS, **snapshot}
         if (not isinstance(snapshot, dict)
                 or set(snapshot) != _CONFIG_FIELDS | {"schema_version"}
                 or snapshot["schema_version"] != GENERATION_CONFIG_VERSION

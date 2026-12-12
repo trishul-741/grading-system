@@ -1,7 +1,8 @@
-"""Login and revocation; account provisioning is an operator CLI operation."""
+"""Student registration, login, and revocation; staff provisioning uses the CLI."""
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth.config import AuthSettings, get_auth_settings
@@ -9,10 +10,34 @@ from app.auth.dependencies import AuthContext, get_auth_context, get_current_use
 from app.auth.service import authenticate_user, issue_session, revoke_session
 from app.database import get_db
 from app.models.user import User
-from app.schemas.auth import LoginRequest, TokenResponse, UserResponse
+from app.enums import UserRole
+from app.auth.security import hash_password
+from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post("/register", response_model=UserResponse, status_code=201)
+def register(data: RegisterRequest, response: Response, db: Session = Depends(get_db)) -> User:
+    """Public registration can only create student accounts."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        if db.scalar(select(User.id).where(func.lower(User.email) == data.email)):
+            raise HTTPException(409, "An account already exists for this email")
+        user = User(name=data.name, email=data.email,
+                    password_hash=hash_password(data.password.get_secret_value()),
+                    role=UserRole.STUDENT, is_active=True)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "An account already exists for this email") from None
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(503, "Registration is temporarily unavailable") from None
 
 
 @router.post("/login", response_model=TokenResponse)

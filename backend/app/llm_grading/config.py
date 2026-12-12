@@ -26,6 +26,8 @@ class LLMGradingSettings(BaseSettings):
     max_attempts: int = Field(default=3, ge=1, le=5)
     validation_attempts: int = Field(default=2, ge=1, le=3)
     retry_base_seconds: float = Field(default=1, ge=0, le=10)
+    retry_max_delay_seconds: float = Field(default=86400, ge=1, le=604800)
+    retry_max_elapsed_seconds: float = Field(default=172800, ge=60, le=604800)
     max_response_bytes: int = Field(default=128 * 1024, ge=1024, le=1024 * 1024)
     max_source_bytes: int = Field(default=64 * 1024, ge=1, le=1024 * 1024)
     max_snapshot_bytes: int = Field(default=256 * 1024, ge=1024, le=2 * 1024 * 1024)
@@ -58,7 +60,7 @@ def validate_configuration(settings: LLMGradingSettings) -> None:
         raise GradingError(503, "LLM grading provider endpoint is invalid; use HTTPS or loopback HTTP")
     request_budget = settings.timeout_seconds * settings.max_attempts * settings.validation_attempts
     backoff_budget = settings.validation_attempts * sum(
-        min(settings.retry_base_seconds * 2**i, 30) for i in range(settings.max_attempts - 1)
+        60 for _ in range(settings.max_attempts - 1)
     )
     if settings.stale_after_seconds <= request_budget + backoff_budget + 30:
         raise GradingError(503, "LLM grading stale-run interval must exceed the bounded request and retry budget")

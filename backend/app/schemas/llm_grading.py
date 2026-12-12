@@ -32,6 +32,25 @@ class LLMCriterionResultResponse(BaseModel):
     evidence_sufficient: bool
 
 
+class LLMProviderAttemptResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    number: int
+    started_at: datetime
+    completed_at: datetime | None = None
+    outcome: str
+    error_category: str | None = None
+    error_message: str | None = None
+    http_status: int | None = None
+    retryable: bool | None = None
+    retry_after_seconds: Decimal | None = None
+    request_id: str | None = None
+    duration_ms: int | None = None
+    token_usage: dict | None = None
+    quota_snapshot: dict | None = None
+    response_sha256: str | None = None
+
+
 class LLMGradingRunResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True, extra="forbid")
 
@@ -53,6 +72,11 @@ class LLMGradingRunResponse(BaseModel):
     provider_request_id: str | None = Field(default=None, max_length=128)
     request_duration_ms: int | None = Field(default=None, ge=0)
     token_usage: dict | None = None
+    quota_snapshot: dict | None = None
+    next_attempt_at: datetime | None = None
+    retry_deadline_at: datetime | None = None
+    failure_kind: Literal["PROVIDER", "GRADING", "SYSTEM"] | None = None
+    attempts: list[LLMProviderAttemptResponse] = Field(default_factory=list)
     adversarial_indicators: list[str] = Field(default_factory=list)
     attempt_count: int = Field(ge=0)
     llm_raw_score: Decimal | None = Field(default=None, ge=0)
@@ -60,7 +84,7 @@ class LLMGradingRunResponse(BaseModel):
     llm_percentage: Decimal | None = Field(default=None, ge=0, le=100)
     results: list[LLMCriterionResultResponse] = Field(default_factory=list)
 
-    @field_validator("queued_at", "started_at", "completed_at")
+    @field_validator("queued_at", "started_at", "completed_at", "next_attempt_at", "retry_deadline_at")
     @classmethod
     def normalize_utc(cls, value: datetime | None) -> datetime | None:
         if value is None:

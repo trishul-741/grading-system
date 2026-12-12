@@ -11,3 +11,8 @@ from app.models.reliability import (
     GradingExperiment, ExperimentSubmission, ExperimentAttempt,
     HumanEvaluation, HumanCriterionResult, AdversarialCase,
 )
+from app.models.escalation import EscalationCase, EscalationAuditEvent
+from app.models.escalation_review import EscalationReviewSubmission, EscalationReviewEvent
+from app.models.grade_aggregation import GradeAggregationApproval
+from app.models.final_grade import FinalGrade
+from app.models.grade_release import GradeRelease

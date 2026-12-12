@@ -1,9 +1,9 @@
 """Authenticated API/database tests; no provider request or paid call is made."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import hashlib
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
@@ -82,6 +82,55 @@ def test_duplicate_request_conflicts(llm_api, llm_records, db_session):
     assert llm_api.post(route, json={}).status_code == 202
     assert llm_api.post(route, json={}).status_code == 409
     assert len(db_session.scalars(select(LLMGradingRun)).all()) == 1
+
+
+def test_http_429_retry_history_is_exposed_and_completed_request_is_idempotent(
+    llm_api, llm_records, db_session, llm_settings, monkeypatch,
+):
+    from io import BytesIO
+    import json
+    from urllib.error import HTTPError
+    from app.models.llm_grading import LLMProviderQuota
+    from test_llm_provider import envelope, transport
+    from test_llm_worker import worker_for
+
+    base = prefix(llm_records)
+    queued = llm_api.post(base + "/grade/llm", json={}).json()
+    run_id = UUID(queued["id"])
+    error = HTTPError("https://private.example", 429, "private-provider-body",
+                      {"Retry-After": "120", "x-request-id": "rate-limited-request",
+                       "x-ratelimit-remaining-tokens": "0", "x-ratelimit-reset-tokens": "2m"},
+                      BytesIO(b"private-provider-body"))
+    transport(monkeypatch, error=error)
+    assert worker_for(db_session, llm_settings, None).run_once()
+    response = llm_api.get(base + "/llm-grading-runs/" + queued["id"])
+    pending = response.json()
+    assert pending["status"] == "QUEUED" and pending["failure_kind"] == "PROVIDER"
+    assert pending["attempts"][0]["http_status"] == 429
+    assert pending["quota_snapshot"]["remaining_tokens"] == 0
+    assert pending["next_attempt_at"] and pending["retry_deadline_at"]
+    assert pending["llm_percentage"] is None
+    assert "private-provider-body" not in response.text
+    assert llm_settings.api_key.get_secret_value() not in response.text
+
+    run = db_session.get(LLMGradingRun, run_id)
+    run.next_attempt_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+    quota = db_session.scalar(select(LLMProviderQuota))
+    quota.blocked_until = run.next_attempt_at
+    db_session.commit()
+    criteria = [{"criterion_id": item["criterion_id"], "awarded_marks": float(item["max_marks"]),
+                 "max_marks": float(item["max_marks"]), "explanation": "The source satisfies this criterion.",
+                 "evidence": [{"kind": "DIRECT", "line_start": 1, "line_end": 1,
+                               "excerpt": "int main()", "description": "The source declares main."}],
+                 "suggestions": [], "evidence_sufficient": True} for item in run.rubric_snapshot]
+    transport(monkeypatch, envelope(json.dumps({"criteria": criteria})))
+    assert worker_for(db_session, llm_settings, None).run_once()
+    completed = llm_api.get(base + "/llm-grading-runs/" + queued["id"]).json()
+    assert completed["status"] == "COMPLETED" and completed["attempt_count"] == 2
+    assert completed["attempts"][0] == pending["attempts"][0]
+    assert completed["attempts"][1]["outcome"] == "VALIDATED"
+    assert completed["token_usage"]["total_tokens"] == 20
+    assert llm_api.post(base + "/grade/llm", json={}).json()["id"] == queued["id"]
 
 
 def test_database_index_prevents_concurrent_active_runs(llm_api, llm_records, db_session):

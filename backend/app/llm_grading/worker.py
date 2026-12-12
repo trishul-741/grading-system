@@ -17,20 +17,21 @@ import threading
 import time
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, update
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import or_, select, tuple_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.database import SessionLocal
 from app.enums import AssignmentStatus
 from app.grading.errors import GradingError
 from app.llm_grading.config import LLMGradingSettings, validate_configuration
 from app.llm_grading.errors import ProviderError, ValidationFailure
-from app.llm_grading.prompt import PROMPT_VERSION, build_prompt
+from app.llm_grading.prompt import PROMPT_VERSION, SUPPORTED_PROMPT_VERSIONS, build_prompt
 from app.llm_grading.provider import create_provider
 from app.llm_grading.validation import Evaluation, validate_response
 from app.reliability.config import settings_for_snapshot
 from app.models import Assignment, Submission
-from app.models.llm_grading import LLMCriterionResult, LLMGradingRun
+from app.models.llm_grading import LLMCriterionResult, LLMGradingRun, LLMProviderAttempt, LLMProviderQuota
+from app.services.grading_configuration import lock_assignment_configuration
 
 
 logger = logging.getLogger("grading.llm")
@@ -39,6 +40,17 @@ _PROVIDER_CATEGORIES = {
     "PROVIDER_UNAVAILABLE", "PROVIDER_RESPONSE", "RESPONSE_TOO_LARGE",
     "PROVIDER_CONFIGURATION", "PROVIDER_ERROR",
     "PROVIDER_REQUEST", "PROVIDER_REFUSAL", "INCOMPLETE_RESPONSE",
+    "PROVIDER_JSON_VALIDATION",
+}
+
+# Keep actionable operator guidance static: never persist arbitrary provider error text.
+_PROVIDER_FAILURE_MESSAGES = {
+    "PROVIDER_AUTHENTICATION": "LLM authentication failed. Check the server-side API key and provider permissions. No score was assigned.",
+    "PROVIDER_REQUEST": "LLM provider rejected the request. Check account credits, model access, endpoint and structured-output support. No score was assigned.",
+    "PROVIDER_JSON_VALIDATION": "Provider reported json_validate_failed while generating grading JSON. Bounded retries apply; no score was assigned.",
+    "PROVIDER_RATE_LIMIT": "LLM rate limit was reached after bounded retries. Wait for the provider quota to reset before requesting another run. No score was assigned.",
+    "PROVIDER_TIMEOUT": "LLM request timed out after bounded retries. Check provider availability and the configured timeout. No score was assigned.",
+    "INCOMPLETE_RESPONSE": "LLM output was incomplete. Check the output-token budget and model compatibility before retrying. No score was assigned.",
 }
 
 
@@ -48,15 +60,25 @@ class JobFailure(Exception):
         super().__init__(message)
 
 
+class RetryScheduled(Exception):
+    """Ownership has been released to the durable queue."""
+
+
 @dataclass(frozen=True)
 class Job:
     id: UUID
+    assignment_id: UUID
     submission_id: UUID
     source: str
     source_sha256: str
     assignment: dict
     rubric: list[dict]
     settings: LLMGradingSettings
+    attempt_count: int
+    provider_attempt_count: int
+    validation_failure_count: int
+    retry_deadline_at: datetime
+    prompt_version: str = PROMPT_VERSION
 
 
 def _digest(value: object) -> str:
@@ -83,6 +105,10 @@ def _safe_usage(value: object) -> dict | None:
     return safe or None
 
 
+def _utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
 class LLMGradingWorker:
     def __init__(self, settings: LLMGradingSettings | None = None, *,
                  session_factory=SessionLocal, provider=None):
@@ -92,28 +118,89 @@ class LLMGradingWorker:
         self.provider = provider if provider is not None else create_provider(self.settings)
         self._provider_override = provider
         self._claims: dict[UUID, UUID] = {}
+        self._quota_scope = hashlib.sha256(json.dumps([
+            self.settings.provider, self.settings.base_url.rstrip("/"),
+            self.settings.api_key.get_secret_value(),
+        ]).encode()).hexdigest()
+
+    def _lock_quota(self, db):
+        # All transactions that need both locks acquire quota before assignment.
+        quota = db.scalar(select(LLMProviderQuota).where(
+            LLMProviderQuota.scope_key == self._quota_scope,
+        ).with_for_update().execution_options(populate_existing=True))
+        if quota is None:
+            try:
+                with db.begin_nested():
+                    db.add(LLMProviderQuota(scope_key=self._quota_scope))
+                    db.flush()
+            except IntegrityError:
+                pass
+            quota = db.scalar(select(LLMProviderQuota).where(
+                LLMProviderQuota.scope_key == self._quota_scope,
+            ).with_for_update().execution_options(populate_existing=True))
+        return quota
+
+    def _lock_owned(self, db, run_id: UUID, *, expected_assignment_id: UUID | None = None):
+        token = self._claims.get(run_id)
+        if token is None:
+            return None
+        assignment_id = db.scalar(select(LLMGradingRun.assignment_id).where(
+            LLMGradingRun.id == run_id,
+            LLMGradingRun.status == "RUNNING",
+            LLMGradingRun.claim_token == token,
+        ))
+        if assignment_id is None:
+            return None
+        if expected_assignment_id is not None and assignment_id != expected_assignment_id:
+            raise JobFailure("CONFIGURATION", "The grading run assignment changed during processing.")
+        lock_assignment_configuration(db, assignment_id)
+        run = self._owned(db, run_id, lock=True)
+        if run is None or run.assignment_id != assignment_id:
+            db.rollback()
+            return None
+        return run
 
     def claim_next(self) -> UUID | None:
-        """Commit ownership before any provider work; PostgreSQL skips locks."""
+        """Commit ownership before provider work, using assignment-first locks."""
         try:
             with self.session_factory() as db:
-                run_id = db.scalar(select(LLMGradingRun.id).where(
+                now = datetime.now(timezone.utc)
+                quota = self._lock_quota(db)
+                available = now if quota.blocked_until is None else _utc(quota.blocked_until)
+                candidate = db.execute(select(
+                    LLMGradingRun.id, LLMGradingRun.assignment_id,
+                ).where(
                     LLMGradingRun.status == "QUEUED",
+                    or_(LLMGradingRun.next_attempt_at.is_(None), LLMGradingRun.next_attempt_at <= now,
+                        LLMGradingRun.retry_deadline_at <= now),
+                    or_(available <= now, LLMGradingRun.retry_deadline_at <= now),
                 ).order_by(LLMGradingRun.queued_at, LLMGradingRun.id).limit(1)
-                    .with_for_update(skip_locked=True))
-                if run_id is None:
+                ).first()
+                if candidate is None:
+                    db.rollback()
+                    return None
+                lock_assignment_configuration(db, candidate.assignment_id)
+                run = db.scalar(select(LLMGradingRun).where(
+                    LLMGradingRun.id == candidate.id,
+                    LLMGradingRun.assignment_id == candidate.assignment_id,
+                    LLMGradingRun.status == "QUEUED",
+                ).with_for_update(skip_locked=True).execution_options(populate_existing=True))
+                if run is None:
                     db.rollback()
                     return None
                 token = uuid4()
-                changed = db.execute(update(LLMGradingRun).where(
-                    LLMGradingRun.id == run_id, LLMGradingRun.status == "QUEUED",
-                ).values(status="RUNNING", claim_token=token, started_at=datetime.now(timezone.utc)))
-                if changed.rowcount != 1:
-                    db.rollback()
-                    return None
+                run.status = "RUNNING"
+                run.claim_token = token
+                run.started_at = datetime.now(timezone.utc)
+                run.next_attempt_at = None
+                if run.retry_deadline_at is None:
+                    elapsed = self.settings.retry_max_elapsed_seconds
+                    if isinstance(run.generation_config, dict):
+                        elapsed = run.generation_config.get("retry_max_elapsed_seconds", elapsed)
+                    run.retry_deadline_at = _utc(run.queued_at) + timedelta(seconds=elapsed)
                 db.commit()
-                self._claims[run_id] = token
-                return run_id
+                self._claims[run.id] = token
+                return run.id
         except SQLAlchemyError:
             raise GradingError(503, "LLM grading queue is unavailable; retry later") from None
 
@@ -147,7 +234,7 @@ class LLMGradingWorker:
                     or assignment.status not in {AssignmentStatus.PUBLISHED, AssignmentStatus.CLOSED}
                     or submission.language.value != run.language
                     or assignment.language != submission.language
-                    or run.prompt_version != PROMPT_VERSION
+                    or run.prompt_version not in SUPPORTED_PROMPT_VERSIONS
                     or run.provider != effective.provider or run.model != effective.model
                     or not isinstance(run.rubric_snapshot, list) or not run.rubric_snapshot
                     or len(run.rubric_snapshot) > effective.max_criteria
@@ -165,8 +252,10 @@ class LLMGradingWorker:
             if snapshot_bytes > effective.max_snapshot_bytes:
                 raise JobFailure("CONFIGURATION", "Grading snapshots exceed the worker limits.")
             # The session closes here, before invoking the external provider.
-            return Job(run.id, run.submission_id, submission.source_code, run.source_sha256,
-                       run.assignment_snapshot, run.rubric_snapshot, effective)
+            return Job(run.id, run.assignment_id, run.submission_id, submission.source_code, run.source_sha256,
+                       run.assignment_snapshot, run.rubric_snapshot, effective, run.attempt_count,
+                       run.provider_attempt_count, run.validation_failure_count, _utc(run.retry_deadline_at),
+                       run.prompt_version)
 
     @staticmethod
     def _check_experiment(db, run) -> None:
@@ -179,23 +268,71 @@ class LLMGradingWorker:
         except ExperimentInputError as error:
             raise JobFailure(error.category, error.safe_message) from None
 
-    def _record_attempt(self, run_id: UUID) -> None:
+    def _record_attempt(self, run_id: UUID, settings: LLMGradingSettings) -> None:
         with self.session_factory() as db:
-            run = self._owned(db, run_id, lock=True)
+            run = self._lock_owned(db, run_id)
             if run is None:
                 raise JobFailure("OWNERSHIP_LOST", "The worker no longer owns this grading run.")
+            if (run.attempt_count >= settings.max_attempts * settings.validation_attempts
+                    or run.provider_attempt_count >= settings.max_attempts
+                    or run.validation_failure_count >= settings.validation_attempts
+                    or datetime.now(timezone.utc) >= _utc(run.retry_deadline_at)):
+                raise JobFailure("RETRY_EXHAUSTED", "The configured grading request limit was reached; no score was assigned.")
             run.attempt_count += 1
+            run.provider_attempt_count += 1
+            db.add(LLMProviderAttempt(run_id=run.id, number=run.attempt_count,
+                                      started_at=datetime.now(timezone.utc)))
             db.commit()
 
-    def _record_response(self, run_id: UUID, duration_ms: int, response=None) -> None:
+    def _record_response(self, run_id: UUID, duration_ms: int, response=None, *, error=None, delay=0) -> None:
         with self.session_factory() as db:
-            run = self._owned(db, run_id, lock=True)
+            quota = self._lock_quota(db)
+            run = self._lock_owned(db, run_id)
             if run is None:
                 raise JobFailure("OWNERSHIP_LOST", "The worker no longer owns this grading run.")
             run.request_duration_ms = (run.request_duration_ms or 0) + duration_ms
-            if response is not None:
-                run.provider_request_id = _safe_request_id(response.request_id)
-                usage = _safe_usage(response.usage)
+            attempt = db.scalar(select(LLMProviderAttempt).where(
+                LLMProviderAttempt.run_id == run.id, LLMProviderAttempt.number == run.attempt_count,
+            ))
+            attempt.completed_at = datetime.now(timezone.utc)
+            attempt.duration_ms = duration_ms
+            metadata = response if response is not None else error
+            if error is not None:
+                category = error.category if error.category in _PROVIDER_CATEGORIES else "PROVIDER_ERROR"
+                attempt.outcome = "PROVIDER_FAILURE"
+                attempt.error_category = category
+                attempt.error_message = _PROVIDER_FAILURE_MESSAGES.get(category, "The LLM provider request failed; no score was assigned.")
+                attempt.http_status = error.http_status
+                attempt.retryable = error.retryable
+                attempt.retry_after_seconds = error.retry_after_seconds
+                attempt.request_id = _safe_request_id(error.request_id)
+                attempt.token_usage = _safe_usage(error.usage)
+                attempt.response_sha256 = error.response_sha256
+            else:
+                attempt.outcome = "RECEIVED"
+                attempt.request_id = _safe_request_id(response.request_id)
+                attempt.response_sha256 = hashlib.sha256(response.content.encode()).hexdigest()
+                attempt.token_usage = _safe_usage(response.usage)
+            # Numeric metadata has already been allowlisted by the transport.
+            if metadata is not None and metadata.quota:
+                observed_at = datetime.now(timezone.utc)
+                snapshot = {**metadata.quota, "observed_at": observed_at.isoformat()}
+                attempt.quota_snapshot = snapshot
+                run.quota_snapshot = snapshot
+                quota.quota_snapshot = snapshot
+                quota.observed_at = observed_at
+            cooldown = delay if error is not None and error.category == "PROVIDER_RATE_LIMIT" else 0
+            for resource in ("requests", "tokens"):
+                reported = metadata.quota if metadata is not None else None
+                if reported and reported.get("remaining_" + resource) == 0:
+                    cooldown = max(cooldown, reported.get("reset_" + resource + "_seconds", 0))
+            if cooldown > 0:
+                blocked = datetime.now(timezone.utc) + timedelta(seconds=cooldown)
+                if quota.blocked_until is None or blocked > _utc(quota.blocked_until):
+                    quota.blocked_until = blocked
+            if metadata is not None:
+                run.provider_request_id = _safe_request_id(metadata.request_id)
+                usage = _safe_usage(metadata.usage)
                 if usage:
                     # Aggregate usage across discarded validation attempts too.
                     aggregate = dict(run.token_usage or {})
@@ -209,41 +346,90 @@ class LLMGradingWorker:
                     run.token_usage = aggregate
             db.commit()
 
+    def _record_validation(self, run_id: UUID, valid: bool) -> None:
+        with self.session_factory() as db:
+            run = self._lock_owned(db, run_id)
+            if run is None:
+                raise JobFailure("OWNERSHIP_LOST", "The worker no longer owns this grading run.")
+            attempt = db.scalar(select(LLMProviderAttempt).where(
+                LLMProviderAttempt.run_id == run.id, LLMProviderAttempt.number == run.attempt_count,
+            ))
+            attempt.outcome = "VALIDATED" if valid else "INVALID_RESPONSE"
+            if not valid:
+                attempt.error_category = "INVALID_RESPONSE"
+                attempt.error_message = ValidationFailure.safe_message
+                run.validation_failure_count += 1
+                run.provider_attempt_count = 0
+            db.commit()
+
+    def _schedule_retry(self, job: Job, error: ProviderError, delay: float) -> None:
+        now = datetime.now(timezone.utc)
+        due = now + timedelta(seconds=delay)
+        if delay > job.settings.retry_max_delay_seconds or due >= job.retry_deadline_at:
+            raise JobFailure(error.category, "Provider cooldown exceeds the configured retry window; no score was assigned.")
+        with self.session_factory() as db:
+            run = self._lock_owned(db, job.id)
+            if run is None:
+                raise JobFailure("OWNERSHIP_LOST", "The worker no longer owns this grading run.")
+            run.status = "QUEUED"
+            run.next_attempt_at = due
+            run.claim_token = None
+            run.error_category = error.category
+            run.error_message = "Provider request failed. A bounded retry is scheduled; no score has been assigned."
+            run.failure_kind = "PROVIDER"
+            db.commit()
+            self._event(run, "llm_retry_scheduled")
+        raise RetryScheduled()
+
     def _evaluate(self, job: Job, cancellation: threading.Event) -> Evaluation:
-        messages = build_prompt(job.assignment, job.rubric, job.source)
+        messages = build_prompt(job.assignment, job.rubric, job.source, prompt_version=job.prompt_version)
         settings = job.settings
         provider = (self._provider_override if self._provider_override is not None else
                     self.provider if settings == self.settings else create_provider(settings))
-        for validation_attempt in range(settings.validation_attempts):
+        if datetime.now(timezone.utc) >= job.retry_deadline_at:
+            raise JobFailure("RETRY_EXHAUSTED", "The grading retry deadline expired; no score was assigned.")
+        if (job.attempt_count >= settings.max_attempts * settings.validation_attempts
+                or job.provider_attempt_count >= settings.max_attempts):
+            raise JobFailure("RETRY_EXHAUSTED", "The configured grading request limit was reached; no score was assigned.")
+        for validation_attempt in range(job.validation_failure_count, settings.validation_attempts):
             response = None
-            for attempt in range(settings.max_attempts):
+            first_attempt = job.provider_attempt_count if validation_attempt == job.validation_failure_count else 0
+            for attempt in range(first_attempt, settings.max_attempts):
                 if cancellation.is_set():
                     raise JobFailure("WORKER_INTERRUPTED", "Grading was interrupted; no score was assigned.")
-                self._record_attempt(job.id)
+                self._record_attempt(job.id, settings)
                 start = time.monotonic()
                 try:
                     response = provider.generate(messages, schema=Evaluation.model_json_schema())
                 except ProviderError as error:
-                    self._record_response(job.id, max(0, int((time.monotonic() - start) * 1000)))
+                    delay = min(settings.retry_base_seconds * 2 ** attempt, settings.retry_max_delay_seconds)
+                    if error.retry_after_seconds is not None:
+                        delay = max(delay, error.retry_after_seconds)
+                    self._record_response(job.id, max(0, int((time.monotonic() - start) * 1000)), error=error, delay=delay)
                     if not error.retryable or attempt + 1 == settings.max_attempts:
                         category = error.category if error.category in _PROVIDER_CATEGORIES else "PROVIDER_ERROR"
-                        raise JobFailure(category, "The LLM provider could not complete grading; no score was assigned.") from None
-                    delay = min(settings.retry_base_seconds * 2 ** attempt, 30)
-                    if cancellation.wait(delay):
-                        raise JobFailure("WORKER_INTERRUPTED", "Grading was interrupted; no score was assigned.")
+                        raise JobFailure(category, _PROVIDER_FAILURE_MESSAGES.get(
+                            category, "The LLM provider could not complete grading; no score was assigned."
+                        )) from None
+                    if delay > 0:
+                        self._schedule_retry(job, error, delay)
                     continue
                 self._record_response(job.id, max(0, int((time.monotonic() - start) * 1000)), response)
                 break
             if cancellation.is_set():
                 raise JobFailure("WORKER_INTERRUPTED", "Grading was interrupted; no score was assigned.")
             try:
-                return validate_response(response.content, job.rubric, job.source,
-                                         max_response_bytes=settings.max_response_bytes)
+                evaluation = validate_response(response.content, job.rubric, job.source,
+                                               max_response_bytes=settings.max_response_bytes)
             except ValidationFailure:
+                self._record_validation(job.id, False)
                 if validation_attempt + 1 == settings.validation_attempts:
                     raise JobFailure("INVALID_RESPONSE", "The provider returned invalid grading evidence; no score was assigned.") from None
                 # Retry the original prompt only. Never reflect untrusted raw
                 # responses or validation exceptions into trusted instructions.
+            else:
+                self._record_validation(job.id, True)
+                return evaluation
         raise JobFailure("INVALID_RESPONSE", "No valid grading response was available.")
 
     def _event(self, run, event: str) -> None:
@@ -258,9 +444,12 @@ class LLMGradingWorker:
 
     def _complete(self, job: Job, evaluation: Evaluation, cancellation: threading.Event) -> None:
         with self.session_factory() as db:
-            run = self._owned(db, job.id, lock=True)
+            run = self._lock_owned(db, job.id, expected_assignment_id=job.assignment_id)
             if run is None:
                 return
+            assignment = db.get(Assignment, run.assignment_id, populate_existing=True)
+            if assignment is None or run.configuration_version > assignment.grading_config_version:
+                raise JobFailure("CONFIGURATION", "Grading configuration is incompatible; request a new run.")
             if cancellation.is_set():
                 raise JobFailure("WORKER_INTERRUPTED", "Grading was interrupted; no score was assigned.")
             self._check_experiment(db, run)
@@ -291,19 +480,32 @@ class LLMGradingWorker:
             run.llm_percentage = (raw / maximum * 100).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
             run.completed_at = datetime.now(timezone.utc)
             run.claim_token = None
+            run.next_attempt_at = None
+            run.error_category = run.error_message = run.failure_kind = None
             db.commit()
             self._event(run, "llm_run_finished")
 
     def _fail(self, run_id: UUID, category: str, message: str) -> None:
         try:
             with self.session_factory() as db:
-                run = self._owned(db, run_id, lock=True)
+                run = self._lock_owned(db, run_id)
                 if run is None:
                     return
                 run.status = "FAILED"
                 run.error_category, run.error_message = category, message
+                run.failure_kind = ("PROVIDER" if category in _PROVIDER_CATEGORIES or category == "RETRY_EXHAUSTED"
+                                    else "GRADING" if category == "INVALID_RESPONSE" else "SYSTEM")
                 run.completed_at = datetime.now(timezone.utc)
                 run.claim_token = None
+                run.next_attempt_at = None
+                attempt = db.scalar(select(LLMProviderAttempt).where(
+                    LLMProviderAttempt.run_id == run.id, LLMProviderAttempt.number == run.attempt_count,
+                ))
+                if attempt is not None and attempt.outcome == "STARTED":
+                    attempt.outcome = "SYSTEM_FAILURE"
+                    attempt.error_category = category
+                    attempt.error_message = message
+                    attempt.completed_at = run.completed_at
                 # No criterion records or score fields are published on failure.
                 db.commit()
                 self._event(run, "llm_run_finished")
@@ -321,6 +523,8 @@ class LLMGradingWorker:
             job = self._snapshot(run_id)
             evaluation = self._evaluate(job, cancellation)
             self._complete(job, evaluation, cancellation)
+        except RetryScheduled:
+            pass
         except JobFailure as error:
             self._fail(run_id, error.category, error.safe_message)
         except (KeyboardInterrupt, SystemExit):
@@ -338,36 +542,42 @@ class LLMGradingWorker:
         cursor = None
         recovered = 0
         try:
-            # Different experiments may freeze different leases. The first
-            # hundred oldest jobs may all be recent under long leases while a
-            # later job has already expired under a short lease. Scan keyset
-            # pages instead of repeatedly stopping at that first hundred.
             while True:
                 with self.session_factory() as db:
-                    query = select(LLMGradingRun).where(
+                    query = select(
+                        LLMGradingRun.id,
+                        LLMGradingRun.assignment_id,
+                        LLMGradingRun.started_at,
+                    ).where(
                         LLMGradingRun.status == "RUNNING",
                         LLMGradingRun.started_at.is_not(None),
-                        # New claims after this pass began cannot already have
-                        # expired; exclude the moving tail of a busy queue.
                         LLMGradingRun.started_at <= now,
                     )
                     if cursor is not None:
                         started_cursor, id_cursor = cursor
-                        query = query.where(
-                            (LLMGradingRun.started_at > started_cursor)
-                            | ((LLMGradingRun.started_at == started_cursor)
-                               & (LLMGradingRun.id > id_cursor)),
-                        )
-                    runs = list(db.scalars(query.order_by(
+                        query = query.where(tuple_(
+                            LLMGradingRun.started_at, LLMGradingRun.id,
+                        ) > tuple_(started_cursor, id_cursor))
+                    candidates = list(db.execute(query.order_by(
                         LLMGradingRun.started_at, LLMGradingRun.id,
-                    ).limit(100).with_for_update(skip_locked=True)))
-                    if not runs:
-                        db.rollback()
-                        return recovered
-                    # Capture the ordering keys before commit expires ORM state.
-                    cursor = (runs[-1].started_at, runs[-1].id)
-                    stale = []
-                    for run in runs:
+                    ).limit(100)))
+                    db.rollback()
+                if not candidates:
+                    return recovered
+                cursor = (candidates[-1].started_at, candidates[-1].id)
+                for run_id, assignment_id, _started_at in candidates:
+                    with self.session_factory() as db:
+                        lock_assignment_configuration(db, assignment_id)
+                        run = db.scalar(select(LLMGradingRun).where(
+                            LLMGradingRun.id == run_id,
+                            LLMGradingRun.assignment_id == assignment_id,
+                            LLMGradingRun.status == "RUNNING",
+                            LLMGradingRun.started_at.is_not(None),
+                        ).with_for_update(skip_locked=True)
+                            .execution_options(populate_existing=True))
+                        if run is None:
+                            db.rollback()
+                            continue
                         lease = self.settings.stale_after_seconds
                         if isinstance(run.generation_config, dict):
                             stored_lease = run.generation_config.get("stale_after_seconds")
@@ -377,19 +587,41 @@ class LLMGradingWorker:
                         if started.tzinfo is None:
                             started = started.replace(tzinfo=timezone.utc)
                         if started >= now - timedelta(seconds=lease):
+                            db.rollback()
                             continue
-                        stale.append(run)
-                        run.status, run.claim_token = "FAILED", None
+                        try:
+                            effective = (settings_for_snapshot(run.generation_config, self.settings)
+                                         if run.generation_config is not None else self.settings)
+                        except GradingError:
+                            effective = None
+                        attempt = db.scalar(select(LLMProviderAttempt).where(
+                            LLMProviderAttempt.run_id == run.id,
+                            LLMProviderAttempt.number == run.attempt_count,
+                        ))
+                        if attempt is not None and attempt.outcome == "STARTED":
+                            attempt.outcome = "INTERRUPTED"
+                            attempt.completed_at = now
+                            attempt.error_category = "WORKER_INTERRUPTED"
+                            attempt.error_message = "Worker lease expired before a response was persisted."
+                        if run.retry_deadline_at is None:
+                            elapsed = effective.retry_max_elapsed_seconds if effective is not None else 0
+                            run.retry_deadline_at = _utc(run.queued_at) + timedelta(seconds=elapsed)
+                        resumable = (effective is not None and now < _utc(run.retry_deadline_at)
+                                     and run.attempt_count < effective.max_attempts * effective.validation_attempts
+                                     and run.provider_attempt_count < effective.max_attempts
+                                     and run.validation_failure_count < effective.validation_attempts)
+                        run.status, run.claim_token = ("QUEUED" if resumable else "FAILED"), None
                         run.error_category = "WORKER_INTERRUPTED"
-                        run.error_message = "The worker lease expired; request a new run. No score was assigned."
-                        run.completed_at = now
-                    # One bounded lock transaction per page, with no provider I/O.
-                    db.commit()
-                    for run in stale:
+                        run.error_message = ("Worker lease expired. The same run is queued for bounded recovery."
+                                             if resumable else "Worker lease expired and the retry budget is exhausted; no score was assigned.")
+                        run.failure_kind = "SYSTEM"
+                        run.next_attempt_at = now if resumable else None
+                        run.completed_at = None if resumable else now
+                        db.commit()
                         self._event(run, "llm_run_recovered")
-                    recovered += len(stale)
-                    if len(runs) < 100:
-                        return recovered
+                        recovered += 1
+                if len(candidates) < 100:
+                    return recovered
         except SQLAlchemyError:
             raise GradingError(503, "LLM grading recovery persistence is unavailable") from None
 

@@ -1,0 +1,35 @@
+{
+  "result": "passed",
+  "assignment_id": "b0592321-d935-4f16-8fbd-838a69fa12a4",
+  "submission_id": "f7c2e705-cea2-488c-9556-5dd65a2e86b7",
+  "run_id": "bddc94d0-d48d-422d-b683-a4aeacf594ce",
+  "model": "gemini-3.5-flash-lite",
+  "status": "COMPLETED",
+  "score_percentage": "100.0000",
+  "criteria": 1,
+  "attempt_count": 1,
+  "checks": [
+    "frontend proxy login",
+    "student submission HTTP 201",
+    "staff queue HTTP 202",
+    "real Gemini worker completed",
+    "persisted criterion evidence",
+    "latest-run retrieval",
+    "student LLM access denied HTTP 403",
+    "grade not released HTTP 404"
+  ],
+  "browser_checks": [
+    "Instructor login passed",
+    "Saved submission opened",
+    "LLM rubric displayed COMPLETED and 100.0%",
+    "Readability score displayed 5.00 / 5.00",
+    "Explanation and DIRECT evidence lines 1-3 displayed",
+    "Evidence link focused submitted source"
+  ],
+  "limitations": [
+    "Single synthetic readability criterion; not an accuracy benchmark",
+    "No final grade published",
+    "Worker invoked for one verified run; continuous worker not started",
+    "Screenshot capture did not complete"
+  ]
+}

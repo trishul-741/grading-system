@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="34" failures="0" errors="0" time="1.1319975">
+    <testsuite name="src/api.test.ts" timestamp="2026-12-10T19:31:39.944Z" hostname="Adneya" tests="11" failures="0" errors="0" skipped="0" time="0.62034">
+        <testcase classname="src/api.test.ts" name="API transport &gt; uses Bearer identity and JSON payload, without supplied user identity" time="0.180089">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; accepts empty 204 deletion responses" time="0.0034621">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; keeps human-readable field errors from safe FastAPI validation" time="0.001864">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; clears expired identity and emits a session event on 401" time="0.0063009">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; does not retry a conflict or hide the server reason" time="0.0201322">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; preserves request cancellation" time="0.0024558">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; returns authenticated HTML reports as text" time="0.0029225">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; expires sessions on the server-provided TTL" time="0.0074434">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; never sends mutations in preview mode" time="0.003155">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; limits student preview assignments and submission evidence" time="0.3827163">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API transport &gt; polls only active grading states" time="0.0012761">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/Experience.test.tsx" timestamp="2026-12-10T19:31:39.959Z" hostname="Adneya" tests="6" failures="0" errors="0" skipped="0" time="0.0629724">
+        <testcase classname="src/Experience.test.tsx" name="truthful evaluation visuals &gt; does not show successful steps for FAILED" time="0.0344608">
+        </testcase>
+        <testcase classname="src/Experience.test.tsx" name="truthful evaluation visuals &gt; does not show successful steps for INCOMPLETE" time="0.0048104">
+        </testcase>
+        <testcase classname="src/Experience.test.tsx" name="truthful evaluation visuals &gt; does not show successful steps for CANCELLED" time="0.0047302">
+        </testcase>
+        <testcase classname="src/Experience.test.tsx" name="truthful evaluation visuals &gt; marks only the current queued stage and does not invent percentage progress" time="0.0067065">
+        </testcase>
+        <testcase classname="src/Experience.test.tsx" name="truthful evaluation visuals &gt; keeps missing criterion marks unavailable instead of converting them to zero" time="0.0034698">
+        </testcase>
+        <testcase classname="src/Experience.test.tsx" name="truthful evaluation visuals &gt; does not offer a source link for invalid evidence ranges" time="0.0043693">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/GradeManagement.test.tsx" timestamp="2026-12-10T19:31:39.964Z" hostname="Adneya" tests="8" failures="0" errors="0" skipped="0" time="0.1212783">
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; maps only approved tests, all of them, to TEST criteria" time="0.0597747">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; rejects duplicated semantic scopes regardless of case" time="0.003604">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; rejects unsupported hybrid and missing objective evidence" time="0.0017383">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; rejects blank scope statements and too many scopes" time="0.0016895">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; limits management to administrators and the owning instructor" time="0.0016942">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; does not hide provider, authentication, or database errors as missing grades" time="0.0026238">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; blocks unauthorized panels before making data queries" time="0.0406657">
+        </testcase>
+        <testcase classname="src/GradeManagement.test.tsx" name="grade workflow contracts &gt; keeps demo outcomes explicitly separate from live grades" time="0.0037885">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/GradingWorkflow.test.tsx" timestamp="2026-12-10T19:31:39.969Z" hostname="Adneya" tests="2" failures="0" errors="0" skipped="0" time="0.022226">
+        <testcase classname="src/GradingWorkflow.test.tsx" name="workflow visibility &gt; does not mount live workflow queries for &apos;STUDENT&apos; demo=false" time="0.0162253">
+        </testcase>
+        <testcase classname="src/GradingWorkflow.test.tsx" name="workflow visibility &gt; does not mount live workflow queries for &apos;INSTRUCTOR&apos; demo=true" time="0.0019176">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ResearchFeedback.test.tsx" timestamp="2026-12-10T19:31:39.972Z" hostname="Adneya" tests="7" failures="0" errors="0" skipped="0" time="0.3051808">
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; enforces submission, repetition, and combined run limits" time="0.0059511">
+        </testcase>
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; enforces boundary limits, order, and finite interior values" time="0.0024929">
+        </testcase>
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; excludes variants and unknown scope without dropping missing-score primary entries" time="0.003061">
+        </testcase>
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; shows insufficient evidence only when explicitly reported" time="0.0386137">
+        </testcase>
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; renders indicators as escaped observations requiring review" time="0.0097336">
+        </testcase>
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; distinguishes unavailable measurements from measured zero" time="0.0052125">
+        </testcase>
+        <testcase classname="src/ResearchFeedback.test.tsx" name="research result safeguards &gt; shows deferred provider retries and distinguishes exhausted provider requests" time="0.2346529">
+        </testcase>
+    </testsuite>
+</testsuites>

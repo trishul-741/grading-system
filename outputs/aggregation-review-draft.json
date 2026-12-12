@@ -1,0 +1,88 @@
+{
+  "assignment_id": "58ada40d-f311-4be8-be4a-2c01297137b2",
+  "submission_id": "aa8b9a34-1510-464e-81b2-06cb9749dd9e",
+  "configuration_version": 11,
+  "approval_status": "REVIEW_REQUIRED",
+  "draft_mappings": [
+    {
+      "criterion_id": "3a661f39-ae8a-4a3b-90e2-e6f2938b9062",
+      "criterion": "Functional correctness",
+      "source": "OBJECTIVE",
+      "objective_test_ids": [
+        "a89711cd-8d93-483f-8c92-35648afd1693",
+        "4fd67d68-bc3f-4dbb-8eb9-a7f4803b3d6e"
+      ],
+      "semantic_scope_ids": [
+        "functional-correctness-3a661f39"
+      ],
+      "semantic_scope_statement": "Produces the correct product-except-self array. Tests cover ordinary arrays, negative values, one zero, multiple zeros, minimum-length arrays, and valid boundary inputs. Award marks proportionally to test cases passed."
+    },
+    {
+      "criterion_id": "81ae517d-d559-45f8-bd79-f473cc61d738",
+      "criterion": "Time complexity\t",
+      "source": "LLM",
+      "objective_test_ids": [],
+      "semantic_scope_ids": [
+        "time-complexity-81ae517d"
+      ],
+      "semantic_scope_statement": "Evaluate the implementation\u2019s overall time complexity, including nested loops and library operations. Award 20 for O(n), 10 for O(n log n), and 0 for O(n\u00b2) or worse. Support the assessment with source-code evidence."
+    },
+    {
+      "criterion_id": "599220aa-1a8e-4eed-ab0b-2a11ae792a5e",
+      "criterion": "No-division requirement",
+      "source": "LLM",
+      "objective_test_ids": [],
+      "semantic_scope_ids": [
+        "no-division-requirement-599220aa"
+      ],
+      "semantic_scope_statement": "Award 10 when the computation avoids division, including reciprocal-based division. Award 0 when division is used to calculate the output. Verify the implementation rather than relying on comments."
+    },
+    {
+      "criterion_id": "816a315d-93fb-4b4a-90b9-527e65b7bf2b",
+      "criterion": "Readability and implementation clarity",
+      "source": "LLM",
+      "objective_test_ids": [],
+      "semantic_scope_ids": [
+        "readability-and-implementation-clarity-816a315d"
+      ],
+      "semantic_scope_statement": "Assess meaningful variable names, understandable control flow, and clear handling of intermediate products. Award 8\u201310 for clear implementation, 4\u20137 for understandable code with clarity issues, and 0\u20133 for substantially confusing code."
+    }
+  ],
+  "instructor_confirmation_required": true,
+  "workflow": {
+    "assignment_id": "58ada40d-f311-4be8-be4a-2c01297137b2",
+    "submission_id": "aa8b9a34-1510-464e-81b2-06cb9749dd9e",
+    "configuration_version": 11,
+    "aggregation_approval": null,
+    "finalized": false,
+    "engines": [
+      {
+        "engine": "OBJECTIVE",
+        "required": true,
+        "configured": true,
+        "worker_status": "UNKNOWN",
+        "can_queue": true,
+        "blockers": [],
+        "latest_run": {
+          "id": "bd5b7465-c15d-472e-aec8-6d38d8136165",
+          "status": "COMPLETED",
+          "configuration_version": 11
+        }
+      },
+      {
+        "engine": "LLM",
+        "required": true,
+        "configured": true,
+        "worker_status": "UNKNOWN",
+        "can_queue": true,
+        "blockers": [],
+        "latest_run": {
+          "id": "e38e1269-1889-40cd-a390-fbb447db31a8",
+          "status": "COMPLETED",
+          "configuration_version": 11
+        }
+      }
+    ],
+    "note": "Configuration checks do not establish Docker, provider connectivity, or worker liveness. Each dispatch creates one independent run; grades require separate finalization and release."
+  }
+}

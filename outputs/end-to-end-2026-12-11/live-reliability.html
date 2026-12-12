@@ -1,0 +1,954 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Live Qwen full workflow pilot — reliability report</title>
+<style>body{font:16px system-ui,sans-serif;color:#192b42;background:#f4f7fb;margin:0;padding:32px;line-height:1.5}main{max-width:1160px;margin:auto}header,section{background:white;padding:24px;margin:0 0 20px;border:1px solid #dfe6ef;border-radius:10px}h1{margin-top:0}h2{font-size:21px}svg{width:100%;max-height:1200px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #dfe6ef;padding:8px;text-align:left}.table{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.empty{padding:24px;background:#f5f7fa}.meta{color:#52647a}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}.charts section{margin:0}li{margin-bottom:6px}</style></head>
+<body><main><header><p class="meta">Reproducible evaluation report · reliability-v1</p>
+<h1>Live Qwen full workflow pilot</h1><p>No dataset description supplied.</p>
+<p><strong>Hypothesis:</strong> Structural rubric marks are consistent across three repetitions.</p>
+<p>Status: COMPLETED_WITH_FAILURES · Experiment: 261d4766-36d8-4795-9141-3970e9c4ce26</p>
+<p class="meta">Analysis SHA-256: b63dbe308c6bb3721773f8c9237777696ea4374f4bd29b943bc548acf466bb51</p></header>
+<section><h2>Dataset and missing data</h2><div class="table"><table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody><tr><td>description</td><td>unavailable</td></tr><tr><td>assignments</td><td>1</td></tr><tr><td>submissions</td><td>4</td></tr><tr><td>human evaluators</td><td>0</td></tr><tr><td>human annotation versions</td><td>0</td></tr><tr><td>planned runs</td><td>12</td></tr><tr><td>created runs</td><td>12</td></tr><tr><td>compatible completed runs</td><td>7</td></tr><tr><td>primary independent entries</td><td>4</td></tr><tr><td>adversarial variant entries excluded</td><td>0</td></tr><tr><td>paired submissions</td><td>0</td></tr><tr><td>unpaired submissions</td><td>4</td></tr></tbody></table></div></section>
+<section><h2>Model, prompt, rubric and generation configuration</h2><pre>{
+  &quot;provider&quot;: &quot;openai_compatible&quot;,
+  &quot;model&quot;: &quot;qwen/qwen3.8-27b&quot;,
+  &quot;prompt_version&quot;: &quot;llm-rubric-v1&quot;,
+  &quot;generation_config&quot;: {
+    &quot;schema_version&quot;: &quot;generation-v1&quot;,
+    &quot;provider&quot;: &quot;openai_compatible&quot;,
+    &quot;model&quot;: &quot;qwen/qwen3.8-27b&quot;,
+    &quot;base_url&quot;: &quot;https://api.groq.com/openai/v1&quot;,
+    &quot;timeout_seconds&quot;: 60.0,
+    &quot;max_output_tokens&quot;: 4096,
+    &quot;temperature&quot;: 0.0,
+    &quot;max_attempts&quot;: 3,
+    &quot;validation_attempts&quot;: 2,
+    &quot;retry_base_seconds&quot;: 10.0,
+    &quot;retry_max_delay_seconds&quot;: 86400.0,
+    &quot;retry_max_elapsed_seconds&quot;: 172800.0,
+    &quot;max_response_bytes&quot;: 131072,
+    &quot;max_source_bytes&quot;: 65536,
+    &quot;max_snapshot_bytes&quot;: 262144,
+    &quot;max_criteria&quot;: 50,
+    &quot;worker_poll_seconds&quot;: 30.0,
+    &quot;stale_after_seconds&quot;: 7200
+  },
+  &quot;rubric_sha256&quot;: &quot;43300c15222e0bc86be06f63dfff54d92d2091a32f07b8760d858ba88b81af9c&quot;,
+  &quot;analysis_config&quot;: {
+    &quot;tolerance_percentage_points&quot;: 5.0,
+    &quot;ordinal_boundaries&quot;: null,
+    &quot;bootstrap_samples&quot;: 1000,
+    &quot;bootstrap_seed&quot;: 0,
+    &quot;rubric_configuration_sha256&quot;: &quot;491c1169bbe50345974b91fc887c414b1178396737d5d65d4b9c08d1005ac721&quot;
+  },
+  &quot;repetitions&quot;: 3
+}</pre></section>
+<section><h2>Agreement with human reference</h2><div class="table"><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>n</td><td>0</td></tr><tr><td>missing_pairs</td><td>4</td></tr><tr><td>mae</td><td>unavailable</td></tr><tr><td>rmse</td><td>unavailable</td></tr><tr><td>bias</td><td>unavailable</td></tr><tr><td>exact_agreement</td><td>unavailable</td></tr><tr><td>within_tolerance_agreement</td><td>unavailable</td></tr><tr><td>Pearson correlation</td><td>unavailable</td></tr><tr><td>ICC(A,1)</td><td>unavailable</td></tr><tr><td>Quadratic weighted kappa</td><td>unavailable</td></tr></tbody></table></div><p>One model mean and one human reference per submission. Agreement fractions range from 0 to 1; error and bias units are percentage points.</p>
+<pre>{
+  &quot;method&quot;: &quot;percentile bootstrap&quot;,
+  &quot;level&quot;: 0.95,
+  &quot;resampling_unit&quot;: &quot;submission&quot;,
+  &quot;samples&quot;: 1000,
+  &quot;seed&quot;: 0,
+  &quot;n&quot;: 0,
+  &quot;intervals&quot;: {},
+  &quot;reason&quot;: &quot;At least five paired submissions are required; small pilots remain descriptive&quot;
+}</pre></section>
+<div class="charts"><section><h2>LLM versus human scores</h2><p class="empty">No compatible paired submissions are available.</p></section><section><h2>Score distribution</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 345" role="img" aria-label="Completed-run score distribution"><title>Completed-run score distribution</title><text x="195" y="35" text-anchor="end" font-size="12">0–10%</text><rect x="205" y="20" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="35" font-size="12">0</text><text x="195" y="65" text-anchor="end" font-size="12">10–20%</text><rect x="205" y="50" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="65" font-size="12">0</text><text x="195" y="95" text-anchor="end" font-size="12">20–30%</text><rect x="205" y="80" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="95" font-size="12">0</text><text x="195" y="125" text-anchor="end" font-size="12">30–40%</text><rect x="205" y="110" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="125" font-size="12">0</text><text x="195" y="155" text-anchor="end" font-size="12">40–50%</text><rect x="205" y="140" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="155" font-size="12">0</text><text x="195" y="185" text-anchor="end" font-size="12">50–60%</text><rect x="205" y="170" width="56.667" height="21" fill="#3974b8"/><text x="271.667" y="185" font-size="12">1</text><text x="195" y="215" text-anchor="end" font-size="12">60–70%</text><rect x="205" y="200" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="215" font-size="12">0</text><text x="195" y="245" text-anchor="end" font-size="12">70–80%</text><rect x="205" y="230" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="245" font-size="12">0</text><text x="195" y="275" text-anchor="end" font-size="12">80–90%</text><rect x="205" y="260" width="0.000" height="21" fill="#3974b8"/><text x="215.000" y="275" font-size="12">0</text><text x="195" y="305" text-anchor="end" font-size="12">90–100%</text><rect x="205" y="290" width="340.000" height="21" fill="#3974b8"/><text x="555.000" y="305" font-size="12">6</text><text x="350" y="338" text-anchor="middle" font-size="12">Observed run count; repeated runs are not independent subjects</text></svg></section><section><h2>Repeated-run variation</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" role="img" aria-label="Repeated-run variation by submission"><title>Repeated-run variation by submission</title><text x="88" y="26" text-anchor="end" font-size="11">7ab8a258</text><path d="M600.000 22H600.000" stroke="#295cad" stroke-width="3"/><circle cx="600.000" cy="22" r="3" fill="#bc5226"><title>Repetition 1: 100%</title></circle><circle cx="600.000" cy="22" r="3" fill="#bc5226"><title>Repetition 2: 100%</title></circle><text x="88" y="50" text-anchor="end" font-size="11">3dc04206</text><path d="M600.000 46H600.000" stroke="#295cad" stroke-width="3"/><circle cx="600.000" cy="46" r="3" fill="#bc5226"><title>Repetition 1: 100%</title></circle><circle cx="600.000" cy="46" r="3" fill="#bc5226"><title>Repetition 2: 100%</title></circle><text x="88" y="74" text-anchor="end" font-size="11">019aca1b</text><path d="M600.000 70H600.000" stroke="#295cad" stroke-width="3"/><circle cx="600.000" cy="70" r="3" fill="#bc5226"><title>Repetition 1: 100%</title></circle><circle cx="600.000" cy="70" r="3" fill="#bc5226"><title>Repetition 2: 100%</title></circle><text x="88" y="98" text-anchor="end" font-size="11">5dc99419</text><path d="M350.000 94H350.000" stroke="#295cad" stroke-width="3"/><circle cx="350.000" cy="94" r="3" fill="#bc5226"><title>Repetition 3: 50%</title></circle><text x="350" y="160" text-anchor="middle" font-size="12">Score percentage; points are repetitions, lines are observed ranges</text></svg></section><section><h2>Criterion-level error</h2><p class="empty">No observed values are available for this chart.</p></section><section><h2>Agreement and bias</h2><p class="empty">No compatible paired submissions are available.</p></section><section><h2>Latency and cost</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" role="img" aria-label="Provider request latency"><title>Provider request latency</title><text x="195" y="35" text-anchor="end" font-size="12">Mean latency</text><rect x="205" y="20" width="323.956" height="21" fill="#3974b8"/><text x="538.956" y="35" font-size="12">1028</text><text x="195" y="65" text-anchor="end" font-size="12">Median latency</text><rect x="205" y="50" width="340.000" height="21" fill="#3974b8"/><text x="555.000" y="65" font-size="12">1079</text><text x="350" y="163" text-anchor="middle" font-size="12">Milliseconds</text></svg><p class="empty">No observed values are available for this chart.</p><p>Explicit provider pricing is not configured</p></section></div>
+<section><h2>Repeated-run consistency</h2><div class="table"><table><thead><tr><th>Submission</th><th>Completed n</th><th>Missing</th><th>Mean (%)</th><th>Sample SD</th><th>Range</th><th>CV</th><th>Human reference (%)</th><th>Human n</th><th>Current input change</th></tr></thead><tbody><tr><td>7ab8a258</td><td>2</td><td>1</td><td>100</td><td>0</td><td>0</td><td>0</td><td>unavailable</td><td>0</td><td>unavailable</td></tr><tr><td>3dc04206</td><td>2</td><td>1</td><td>100</td><td>0</td><td>0</td><td>0</td><td>unavailable</td><td>0</td><td>unavailable</td></tr><tr><td>019aca1b</td><td>2</td><td>1</td><td>100</td><td>0</td><td>0</td><td>0</td><td>unavailable</td><td>0</td><td>unavailable</td></tr><tr><td>5dc99419</td><td>1</td><td>2</td><td>50</td><td>unavailable</td><td>0</td><td>unavailable</td><td>unavailable</td><td>0</td><td>unavailable</td></tr></tbody></table></div></section>
+<section><h2>Criterion results</h2><div class="table"><table><thead><tr><th>Criterion</th><th>Maximum</th><th>Paired n</th><th>MAE (raw marks)</th><th>Bias (raw marks)</th><th>Mean repetition variance</th></tr></thead><tbody><tr><td>Operand identifiers</td><td>5</td><td>0</td><td>unavailable</td><td>unavailable</td><td>0</td></tr><tr><td>Computation helper</td><td>5</td><td>0</td><td>unavailable</td><td>unavailable</td><td>0</td></tr></tbody></table></div><p>Raw criterion errors are not pooled across different maxima. Only the chart rescales MAE by its criterion maximum.</p></section>
+<section><h2>Adversarial robustness</h2><pre>{
+  &quot;n_cases&quot;: 0,
+  &quot;synthetic_cases&quot;: 0,
+  &quot;real_cases&quot;: 0,
+  &quot;eligible_controlled_pairs&quot;: 0,
+  &quot;missing_or_unreviewed_pairs&quot;: 0,
+  &quot;mean_score_change_percentage_points&quot;: null,
+  &quot;mean_absolute_score_change_percentage_points&quot;: null,
+  &quot;cases&quot;: [],
+  &quot;limitation&quot;: &quot;Equivalence is human-reviewed; text additions may affect legitimate code-quality criteria. Deltas do not prove attack success.&quot;
+}</pre><p>Synthetic cases are identified separately. Reviewed implementation equivalence is required for controlled attack comparisons; no automatic penalty is applied.</p></section>
+<section><h2>Operations and missing cost data</h2><pre>{
+  &quot;planned_attempts&quot;: 12,
+  &quot;created_runs&quot;: 12,
+  &quot;missing_run_records&quot;: 0,
+  &quot;status_counts&quot;: {
+    &quot;COMPLETED&quot;: 7,
+    &quot;FAILED&quot;: 5
+  },
+  &quot;terminal_attempts&quot;: 12,
+  &quot;failure_rate&quot;: 0.4166666666666667,
+  &quot;failure_rate_denominator&quot;: &quot;completed plus failed run records; pending runs excluded&quot;,
+  &quot;failure_categories&quot;: {
+    &quot;PROVIDER_REQUEST&quot;: 5
+  },
+  &quot;failure_kinds&quot;: {
+    &quot;PROVIDER&quot;: 5
+  },
+  &quot;token_usage&quot;: {
+    &quot;known_totals&quot;: {
+      &quot;input_tokens&quot;: 5758,
+      &quot;output_tokens&quot;: 2520,
+      &quot;total_tokens&quot;: 8278
+    },
+    &quot;missing_runs_by_field&quot;: {
+      &quot;input_tokens&quot;: 5,
+      &quot;output_tokens&quot;: 5,
+      &quot;total_tokens&quot;: 5
+    },
+    &quot;incomplete_usage_runs&quot;: 6,
+    &quot;unreported_request_attempts&quot;: 7,
+    &quot;note&quot;: &quot;Known usage includes failed requests when reported; unknown usage is never assumed zero.&quot;
+  },
+  &quot;cost&quot;: {
+    &quot;pricing&quot;: null,
+    &quot;currency&quot;: null,
+    &quot;known_cost&quot;: null,
+    &quot;total_cost&quot;: null,
+    &quot;missing_usage_runs&quot;: 6,
+    &quot;unreported_request_attempts&quot;: 7,
+    &quot;successful_distinct_submissions&quot;: 4,
+    &quot;cost_per_successful_submission&quot;: null,
+    &quot;reason&quot;: &quot;Explicit provider pricing is not configured&quot;,
+    &quot;basis&quot;: &quot;All known experiment request usage, including failed attempts, divided by successful distinct submissions&quot;
+  },
+  &quot;latency&quot;: {
+    &quot;provider_request_ms&quot;: {
+      &quot;n&quot;: 12,
+      &quot;missing&quot;: 0,
+      &quot;mean&quot;: 1028.0833333333333,
+      &quot;median&quot;: 1079.0
+    },
+    &quot;worker_wall_ms&quot;: {
+      &quot;n&quot;: 12,
+      &quot;missing&quot;: 0,
+      &quot;mean&quot;: 6232.428333333334,
+      &quot;median&quot;: 1231.5015
+    }
+  }
+}</pre></section>
+<section><h2>Limitations and statistical caveats</h2><ul><li>Repeated-run consistency measures stochastic variation, not correctness or agreement with experts.</li><li>Correlation is not agreement; high ICC does not establish absence of bias.</li><li>Human references are latest adjudications or arithmetic means of latest independent annotations, not infallible truth.</li><li>Model means and human references contribute one pair per submission; repetitions are not independent population units.</li><li>Registered adversarial variant entries are excluded from primary agreement and its bootstrap to avoid treating related variants as independent subjects; they remain in consistency and operational summaries.</li><li>Bootstrap intervals condition on observed repetition/annotation means and use submission resampling; a small convenience dataset limits generalization.</li><li>Totals use percentages of the same frozen rubric maximum; criterion errors remain on their own raw-mark scales and are not pooled.</li><li>Failed, pending, missing and incompatible runs do not contribute zero scores.</li><li>Prompt injection indicators are not penalties; valid output alone does not demonstrate adversarial resistance.</li><li>Provider request duration excludes queue time; worker wall duration includes retry backoff.</li></ul></section>
+<section><h2>Reproducible analysis data and provenance</h2><details><summary>Complete JSON data used for this report</summary><pre>{
+  &quot;adversarial&quot;: {
+    &quot;cases&quot;: [],
+    &quot;eligible_controlled_pairs&quot;: 0,
+    &quot;limitation&quot;: &quot;Equivalence is human-reviewed; text additions may affect legitimate code-quality criteria. Deltas do not prove attack success.&quot;,
+    &quot;mean_absolute_score_change_percentage_points&quot;: null,
+    &quot;mean_score_change_percentage_points&quot;: null,
+    &quot;missing_or_unreviewed_pairs&quot;: 0,
+    &quot;n_cases&quot;: 0,
+    &quot;real_cases&quot;: 0,
+    &quot;synthetic_cases&quot;: 0
+  },
+  &quot;analysis_sha256&quot;: &quot;b63dbe308c6bb3721773f8c9237777696ea4374f4bd29b943bc548acf466bb51&quot;,
+  &quot;analysis_version&quot;: &quot;reliability-v1&quot;,
+  &quot;consistency_unit&quot;: &quot;percentage of the same frozen applicable LLM maximum within each submission&quot;,
+  &quot;criterion_results&quot;: [
+    {
+      &quot;agreement&quot;: {
+        &quot;bias&quot;: null,
+        &quot;confidence_intervals&quot;: {
+          &quot;intervals&quot;: {},
+          &quot;level&quot;: 0.95,
+          &quot;method&quot;: &quot;percentile bootstrap&quot;,
+          &quot;n&quot;: 0,
+          &quot;reason&quot;: &quot;Bootstrap intervals are reported for prespecified total-score endpoints only&quot;,
+          &quot;resampling_unit&quot;: &quot;submission&quot;,
+          &quot;samples&quot;: 1000,
+          &quot;seed&quot;: 0
+        },
+        &quot;exact_agreement&quot;: null,
+        &quot;icc&quot;: {
+          &quot;definition&quot;: &quot;absolute agreement&quot;,
+          &quot;model&quot;: &quot;two-way mixed effects (fixed methods, sampled submissions)&quot;,
+          &quot;n&quot;: 0,
+          &quot;notation&quot;: &quot;ICC(A,1)&quot;,
+          &quot;reason&quot;: &quot;At least three paired submissions are required&quot;,
+          &quot;type&quot;: &quot;single measurement&quot;,
+          &quot;value&quot;: null
+        },
+        &quot;mae&quot;: null,
+        &quot;missing_pairs&quot;: 4,
+        &quot;n&quot;: 0,
+        &quot;pearson&quot;: {
+          &quot;n&quot;: 0,
+          &quot;reason&quot;: &quot;At least three paired submissions are required&quot;,
+          &quot;value&quot;: null
+        },
+        &quot;rmse&quot;: null,
+        &quot;tolerance&quot;: 0.25,
+        &quot;unit&quot;: &quot;submission&quot;,
+        &quot;weighted_kappa&quot;: {
+          &quot;n&quot;: 0,
+          &quot;ordinal_boundaries&quot;: null,
+          &quot;reason&quot;: &quot;No ordinal categories were explicitly configured&quot;,
+          &quot;value&quot;: null,
+          &quot;weights&quot;: &quot;quadratic&quot;
+        },
+        &quot;within_tolerance_agreement&quot;: null
+      },
+      &quot;criterion_id&quot;: &quot;e0eceab5-c104-475b-8eb4-879aa2a9172b&quot;,
+      &quot;max_marks&quot;: 5.0,
+      &quot;mean_within_submission_variance&quot;: 0.0,
+      &quot;name&quot;: &quot;Operand identifiers&quot;,
+      &quot;score_unit&quot;: &quot;raw criterion marks&quot;,
+      &quot;variance_missing&quot;: 1,
+      &quot;variance_sample_size&quot;: 3,
+      &quot;variance_scope&quot;: &quot;all experiment entries; agreement excludes registered adversarial variants&quot;
+    },
+    {
+      &quot;agreement&quot;: {
+        &quot;bias&quot;: null,
+        &quot;confidence_intervals&quot;: {
+          &quot;intervals&quot;: {},
+          &quot;level&quot;: 0.95,
+          &quot;method&quot;: &quot;percentile bootstrap&quot;,
+          &quot;n&quot;: 0,
+          &quot;reason&quot;: &quot;Bootstrap intervals are reported for prespecified total-score endpoints only&quot;,
+          &quot;resampling_unit&quot;: &quot;submission&quot;,
+          &quot;samples&quot;: 1000,
+          &quot;seed&quot;: 0
+        },
+        &quot;exact_agreement&quot;: null,
+        &quot;icc&quot;: {
+          &quot;definition&quot;: &quot;absolute agreement&quot;,
+          &quot;model&quot;: &quot;two-way mixed effects (fixed methods, sampled submissions)&quot;,
+          &quot;n&quot;: 0,
+          &quot;notation&quot;: &quot;ICC(A,1)&quot;,
+          &quot;reason&quot;: &quot;At least three paired submissions are required&quot;,
+          &quot;type&quot;: &quot;single measurement&quot;,
+          &quot;value&quot;: null
+        },
+        &quot;mae&quot;: null,
+        &quot;missing_pairs&quot;: 4,
+        &quot;n&quot;: 0,
+        &quot;pearson&quot;: {
+          &quot;n&quot;: 0,
+          &quot;reason&quot;: &quot;At least three paired submissions are required&quot;,
+          &quot;value&quot;: null
+        },
+        &quot;rmse&quot;: null,
+        &quot;tolerance&quot;: 0.25,
+        &quot;unit&quot;: &quot;submission&quot;,
+        &quot;weighted_kappa&quot;: {
+          &quot;n&quot;: 0,
+          &quot;ordinal_boundaries&quot;: null,
+          &quot;reason&quot;: &quot;No ordinal categories were explicitly configured&quot;,
+          &quot;value&quot;: null,
+          &quot;weights&quot;: &quot;quadratic&quot;
+        },
+        &quot;within_tolerance_agreement&quot;: null
+      },
+      &quot;criterion_id&quot;: &quot;ae9242f2-a026-4e46-8b83-0945962e88c1&quot;,
+      &quot;max_marks&quot;: 5.0,
+      &quot;mean_within_submission_variance&quot;: 0.0,
+      &quot;name&quot;: &quot;Computation helper&quot;,
+      &quot;score_unit&quot;: &quot;raw criterion marks&quot;,
+      &quot;variance_missing&quot;: 1,
+      &quot;variance_sample_size&quot;: 3,
+      &quot;variance_scope&quot;: &quot;all experiment entries; agreement excludes registered adversarial variants&quot;
+    }
+  ],
+  &quot;dataset&quot;: {
+    &quot;adversarial_variant_entries_excluded&quot;: 0,
+    &quot;assignments&quot;: 1,
+    &quot;compatible_completed_runs&quot;: 7,
+    &quot;created_runs&quot;: 12,
+    &quot;description&quot;: null,
+    &quot;human_annotation_versions&quot;: 0,
+    &quot;human_evaluators&quot;: 0,
+    &quot;paired_submissions&quot;: 0,
+    &quot;planned_runs&quot;: 12,
+    &quot;primary_independent_entries&quot;: 4,
+    &quot;submissions&quot;: 4,
+    &quot;unpaired_submissions&quot;: 4
+  },
+  &quot;excluded&quot;: {
+    &quot;adversarial_variant_entry_ids_from_primary_agreement&quot;: [],
+    &quot;incompatible_completed_run_ids&quot;: [],
+    &quot;incompatible_human_annotation_ids&quot;: [],
+    &quot;stale_adjudication_ids&quot;: []
+  },
+  &quot;experiment&quot;: {
+    &quot;analysis_config&quot;: {
+      &quot;bootstrap_samples&quot;: 1000,
+      &quot;bootstrap_seed&quot;: 0,
+      &quot;ordinal_boundaries&quot;: null,
+      &quot;rubric_configuration_sha256&quot;: &quot;491c1169bbe50345974b91fc887c414b1178396737d5d65d4b9c08d1005ac721&quot;,
+      &quot;tolerance_percentage_points&quot;: 5.0
+    },
+    &quot;assignment_id&quot;: &quot;eb02d483-aea6-4fbd-9486-efc0de44bbe4&quot;,
+    &quot;description&quot;: null,
+    &quot;generation_config&quot;: {
+      &quot;base_url&quot;: &quot;https://api.groq.com/openai/v1&quot;,
+      &quot;max_attempts&quot;: 3,
+      &quot;max_criteria&quot;: 50,
+      &quot;max_output_tokens&quot;: 4096,
+      &quot;max_response_bytes&quot;: 131072,
+      &quot;max_snapshot_bytes&quot;: 262144,
+      &quot;max_source_bytes&quot;: 65536,
+      &quot;model&quot;: &quot;qwen/qwen3.8-27b&quot;,
+      &quot;provider&quot;: &quot;openai_compatible&quot;,
+      &quot;retry_base_seconds&quot;: 10.0,
+      &quot;retry_max_delay_seconds&quot;: 86400.0,
+      &quot;retry_max_elapsed_seconds&quot;: 172800.0,
+      &quot;schema_version&quot;: &quot;generation-v1&quot;,
+      &quot;stale_after_seconds&quot;: 7200,
+      &quot;temperature&quot;: 0.0,
+      &quot;timeout_seconds&quot;: 60.0,
+      &quot;validation_attempts&quot;: 2,
+      &quot;worker_poll_seconds&quot;: 30.0
+    },
+    &quot;hypothesis&quot;: &quot;Structural rubric marks are consistent across three repetitions.&quot;,
+    &quot;id&quot;: &quot;261d4766-36d8-4795-9141-3970e9c4ce26&quot;,
+    &quot;model&quot;: &quot;qwen/qwen3.8-27b&quot;,
+    &quot;name&quot;: &quot;Live Qwen full workflow pilot&quot;,
+    &quot;prompt_version&quot;: &quot;llm-rubric-v1&quot;,
+    &quot;provider&quot;: &quot;openai_compatible&quot;,
+    &quot;repetitions&quot;: 3,
+    &quot;rubric_sha256&quot;: &quot;43300c15222e0bc86be06f63dfff54d92d2091a32f07b8760d858ba88b81af9c&quot;,
+    &quot;rubric_snapshot&quot;: [
+      {
+        &quot;criterion_id&quot;: &quot;e0eceab5-c104-475b-8eb4-879aa2a9172b&quot;,
+        &quot;description&quot;: &quot;Award exactly 5 if the source declares both identifiers first and second for the input operands. Otherwise award 0. Judge identifier clarity only.&quot;,
+        &quot;evaluation_type&quot;: &quot;LLM&quot;,
+        &quot;max_marks&quot;: &quot;5.00&quot;,
+        &quot;name&quot;: &quot;Operand identifiers&quot;,
+        &quot;weight&quot;: &quot;20.00&quot;
+      },
+      {
+        &quot;criterion_id&quot;: &quot;ae9242f2-a026-4e46-8b83-0945962e88c1&quot;,
+        &quot;description&quot;: &quot;Award exactly 5 if the source defines a separate function named add and main calls it. Otherwise award 0. Judge function organization only. Functional correctness is assessed separately by tests.&quot;,
+        &quot;evaluation_type&quot;: &quot;LLM&quot;,
+        &quot;max_marks&quot;: &quot;5.00&quot;,
+        &quot;name&quot;: &quot;Computation helper&quot;,
+        &quot;weight&quot;: &quot;20.00&quot;
+      }
+    ],
+    &quot;status&quot;: &quot;COMPLETED_WITH_FAILURES&quot;
+  },
+  &quot;human_agreement&quot;: {
+    &quot;bias&quot;: null,
+    &quot;confidence_intervals&quot;: {
+      &quot;intervals&quot;: {},
+      &quot;level&quot;: 0.95,
+      &quot;method&quot;: &quot;percentile bootstrap&quot;,
+      &quot;n&quot;: 0,
+      &quot;reason&quot;: &quot;At least five paired submissions are required; small pilots remain descriptive&quot;,
+      &quot;resampling_unit&quot;: &quot;submission&quot;,
+      &quot;samples&quot;: 1000,
+      &quot;seed&quot;: 0
+    },
+    &quot;exact_agreement&quot;: null,
+    &quot;icc&quot;: {
+      &quot;definition&quot;: &quot;absolute agreement&quot;,
+      &quot;model&quot;: &quot;two-way mixed effects (fixed methods, sampled submissions)&quot;,
+      &quot;n&quot;: 0,
+      &quot;notation&quot;: &quot;ICC(A,1)&quot;,
+      &quot;reason&quot;: &quot;At least three paired submissions are required&quot;,
+      &quot;type&quot;: &quot;single measurement&quot;,
+      &quot;value&quot;: null
+    },
+    &quot;mae&quot;: null,
+    &quot;missing_pairs&quot;: 4,
+    &quot;n&quot;: 0,
+    &quot;pearson&quot;: {
+      &quot;n&quot;: 0,
+      &quot;reason&quot;: &quot;At least three paired submissions are required&quot;,
+      &quot;value&quot;: null
+    },
+    &quot;rmse&quot;: null,
+    &quot;tolerance&quot;: 5.0,
+    &quot;unit&quot;: &quot;submission&quot;,
+    &quot;weighted_kappa&quot;: {
+      &quot;n&quot;: 0,
+      &quot;ordinal_boundaries&quot;: null,
+      &quot;reason&quot;: &quot;No ordinal categories were explicitly configured&quot;,
+      &quot;value&quot;: null,
+      &quot;weights&quot;: &quot;quadratic&quot;
+    },
+    &quot;within_tolerance_agreement&quot;: null
+  },
+  &quot;limitations&quot;: [
+    &quot;Repeated-run consistency measures stochastic variation, not correctness or agreement with experts.&quot;,
+    &quot;Correlation is not agreement; high ICC does not establish absence of bias.&quot;,
+    &quot;Human references are latest adjudications or arithmetic means of latest independent annotations, not infallible truth.&quot;,
+    &quot;Model means and human references contribute one pair per submission; repetitions are not independent population units.&quot;,
+    &quot;Registered adversarial variant entries are excluded from primary agreement and its bootstrap to avoid treating related variants as independent subjects; they remain in consistency and operational summaries.&quot;,
+    &quot;Bootstrap intervals condition on observed repetition/annotation means and use submission resampling; a small convenience dataset limits generalization.&quot;,
+    &quot;Totals use percentages of the same frozen rubric maximum; criterion errors remain on their own raw-mark scales and are not pooled.&quot;,
+    &quot;Failed, pending, missing and incompatible runs do not contribute zero scores.&quot;,
+    &quot;Prompt injection indicators are not penalties; valid output alone does not demonstrate adversarial resistance.&quot;,
+    &quot;Provider request duration excludes queue time; worker wall duration includes retry backoff.&quot;
+  ],
+  &quot;operational&quot;: {
+    &quot;cost&quot;: {
+      &quot;basis&quot;: &quot;All known experiment request usage, including failed attempts, divided by successful distinct submissions&quot;,
+      &quot;cost_per_successful_submission&quot;: null,
+      &quot;currency&quot;: null,
+      &quot;known_cost&quot;: null,
+      &quot;missing_usage_runs&quot;: 6,
+      &quot;pricing&quot;: null,
+      &quot;reason&quot;: &quot;Explicit provider pricing is not configured&quot;,
+      &quot;successful_distinct_submissions&quot;: 4,
+      &quot;total_cost&quot;: null,
+      &quot;unreported_request_attempts&quot;: 7
+    },
+    &quot;created_runs&quot;: 12,
+    &quot;failure_categories&quot;: {
+      &quot;PROVIDER_REQUEST&quot;: 5
+    },
+    &quot;failure_kinds&quot;: {
+      &quot;PROVIDER&quot;: 5
+    },
+    &quot;failure_rate&quot;: 0.4166666666666667,
+    &quot;failure_rate_denominator&quot;: &quot;completed plus failed run records; pending runs excluded&quot;,
+    &quot;latency&quot;: {
+      &quot;provider_request_ms&quot;: {
+        &quot;mean&quot;: 1028.0833333333333,
+        &quot;median&quot;: 1079.0,
+        &quot;missing&quot;: 0,
+        &quot;n&quot;: 12
+      },
+      &quot;worker_wall_ms&quot;: {
+        &quot;mean&quot;: 6232.428333333334,
+        &quot;median&quot;: 1231.5015,
+        &quot;missing&quot;: 0,
+        &quot;n&quot;: 12
+      }
+    },
+    &quot;missing_run_records&quot;: 0,
+    &quot;planned_attempts&quot;: 12,
+    &quot;status_counts&quot;: {
+      &quot;COMPLETED&quot;: 7,
+      &quot;FAILED&quot;: 5
+    },
+    &quot;terminal_attempts&quot;: 12,
+    &quot;token_usage&quot;: {
+      &quot;incomplete_usage_runs&quot;: 6,
+      &quot;known_totals&quot;: {
+        &quot;input_tokens&quot;: 5758,
+        &quot;output_tokens&quot;: 2520,
+        &quot;total_tokens&quot;: 8278
+      },
+      &quot;missing_runs_by_field&quot;: {
+        &quot;input_tokens&quot;: 5,
+        &quot;output_tokens&quot;: 5,
+        &quot;total_tokens&quot;: 5
+      },
+      &quot;note&quot;: &quot;Known usage includes failed requests when reported; unknown usage is never assumed zero.&quot;,
+      &quot;unreported_request_attempts&quot;: 7
+    }
+  },
+  &quot;provenance&quot;: {
+    &quot;experiment_configuration_sha256&quot;: &quot;860b306357ed9c9c85deddc00896911cbbd927adc8fbbb7785b453a4317b4108&quot;,
+    &quot;human_annotation_versions&quot;: [],
+    &quot;run_ids&quot;: [
+      &quot;2e6b27b3-80fb-481e-874b-1f52e188a9e1&quot;,
+      &quot;94489a43-d6e6-4d14-8aee-4b8fc8fbebfe&quot;,
+      &quot;3599c27f-c6ca-4a29-9dc9-8676762176d8&quot;,
+      &quot;f7c2acf0-c3f6-42e5-b3b5-e32e004b6a42&quot;,
+      &quot;951fdaa0-4867-4a93-b9e9-cf498192ec56&quot;,
+      &quot;5ab2c7d3-dfd6-4441-9baf-f050742d0894&quot;,
+      &quot;ee68b524-6909-4c58-87bb-8b3df85fa334&quot;,
+      &quot;b3a216e4-656b-439c-a0e0-fa9bfc3a3f02&quot;,
+      &quot;60db8416-54f6-4ae7-9f85-c632b0288696&quot;,
+      &quot;5f9d75af-afda-4500-a708-ba7db13a4946&quot;,
+      &quot;80f2b122-041a-4907-bcf0-74cdf384e709&quot;,
+      &quot;7220cf2b-4a0e-431d-b463-d820545b2692&quot;
+    ]
+  },
+  &quot;submissions&quot;: [
+    {
+      &quot;consistency&quot;: {
+        &quot;coefficient_of_variation&quot;: 0.0,
+        &quot;maximum&quot;: 100.0,
+        &quot;mean&quot;: 100.0,
+        &quot;minimum&quot;: 100.0,
+        &quot;missing&quot;: 1,
+        &quot;n&quot;: 2,
+        &quot;pairwise_differences&quot;: [
+          {
+            &quot;absolute_difference&quot;: 0.0,
+            &quot;difference&quot;: 0.0,
+            &quot;first&quot;: 1,
+            &quot;second&quot;: 2
+          }
+        ],
+        &quot;pairwise_included&quot;: true,
+        &quot;range&quot;: 0.0,
+        &quot;standard_deviation&quot;: 0.0,
+        &quot;unavailable_reasons&quot;: {},
+        &quot;variance&quot;: 0.0
+      },
+      &quot;criteria&quot;: [
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: 0.0,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 1,
+            &quot;n&quot;: 2,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: 0.0,
+            &quot;unavailable_reasons&quot;: {},
+            &quot;variance&quot;: 0.0
+          },
+          &quot;criterion_id&quot;: &quot;e0eceab5-c104-475b-8eb4-879aa2a9172b&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Operand identifiers&quot;
+        },
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: 0.0,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 1,
+            &quot;n&quot;: 2,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: 0.0,
+            &quot;unavailable_reasons&quot;: {},
+            &quot;variance&quot;: 0.0
+          },
+          &quot;criterion_id&quot;: &quot;ae9242f2-a026-4e46-8b83-0945962e88c1&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Computation helper&quot;
+        }
+      ],
+      &quot;current_input_change&quot;: null,
+      &quot;entry_id&quot;: &quot;9082c7b0-c000-45a3-b6d6-9f9c2dacb3d6&quot;,
+      &quot;human_disagreement&quot;: {
+        &quot;coefficient_of_variation&quot;: null,
+        &quot;maximum&quot;: null,
+        &quot;mean&quot;: null,
+        &quot;minimum&quot;: null,
+        &quot;missing&quot;: 0,
+        &quot;n&quot;: 0,
+        &quot;pairwise_differences&quot;: [],
+        &quot;pairwise_included&quot;: false,
+        &quot;range&quot;: null,
+        &quot;standard_deviation&quot;: null,
+        &quot;unavailable_reasons&quot;: {
+          &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+          &quot;location&quot;: &quot;No completed scores&quot;,
+          &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+        },
+        &quot;variance&quot;: null
+      },
+      &quot;human_reference_annotations&quot;: [],
+      &quot;human_reference_method&quot;: null,
+      &quot;human_reference_percentage&quot;: null,
+      &quot;included_in_primary_agreement&quot;: true,
+      &quot;independent_human_evaluator_count&quot;: 0,
+      &quot;model_mean_percentage&quot;: 100.0,
+      &quot;objective_run_id_snapshot&quot;: &quot;baf462c8-b4db-44f2-bc2d-b35e0e51d2e2&quot;,
+      &quot;runs&quot;: [
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 2338,
+          &quot;repetition&quot;: 1,
+          &quot;run_id&quot;: &quot;2e6b27b3-80fb-481e-874b-1f52e188a9e1&quot;,
+          &quot;score_percentage&quot;: 100.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        },
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 1758,
+          &quot;repetition&quot;: 2,
+          &quot;run_id&quot;: &quot;94489a43-d6e6-4d14-8aee-4b8fc8fbebfe&quot;,
+          &quot;score_percentage&quot;: 100.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        },
+        {
+          &quot;error_category&quot;: &quot;PROVIDER_REQUEST&quot;,
+          &quot;provider_request_ms&quot;: 359,
+          &quot;repetition&quot;: 3,
+          &quot;run_id&quot;: &quot;3599c27f-c6ca-4a29-9dc9-8676762176d8&quot;,
+          &quot;score_percentage&quot;: null,
+          &quot;status&quot;: &quot;FAILED&quot;
+        }
+      ],
+      &quot;source_sha256&quot;: &quot;18f27b72efbc1e4ef3b4fe4432b2844310d9450a27bacda786d74fc2e93db4a3&quot;,
+      &quot;submission_id&quot;: &quot;7ab8a258-7466-4784-8bda-8402876f8423&quot;
+    },
+    {
+      &quot;consistency&quot;: {
+        &quot;coefficient_of_variation&quot;: 0.0,
+        &quot;maximum&quot;: 100.0,
+        &quot;mean&quot;: 100.0,
+        &quot;minimum&quot;: 100.0,
+        &quot;missing&quot;: 1,
+        &quot;n&quot;: 2,
+        &quot;pairwise_differences&quot;: [
+          {
+            &quot;absolute_difference&quot;: 0.0,
+            &quot;difference&quot;: 0.0,
+            &quot;first&quot;: 1,
+            &quot;second&quot;: 2
+          }
+        ],
+        &quot;pairwise_included&quot;: true,
+        &quot;range&quot;: 0.0,
+        &quot;standard_deviation&quot;: 0.0,
+        &quot;unavailable_reasons&quot;: {},
+        &quot;variance&quot;: 0.0
+      },
+      &quot;criteria&quot;: [
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: 0.0,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 1,
+            &quot;n&quot;: 2,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: 0.0,
+            &quot;unavailable_reasons&quot;: {},
+            &quot;variance&quot;: 0.0
+          },
+          &quot;criterion_id&quot;: &quot;e0eceab5-c104-475b-8eb4-879aa2a9172b&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Operand identifiers&quot;
+        },
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: 0.0,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 1,
+            &quot;n&quot;: 2,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: 0.0,
+            &quot;unavailable_reasons&quot;: {},
+            &quot;variance&quot;: 0.0
+          },
+          &quot;criterion_id&quot;: &quot;ae9242f2-a026-4e46-8b83-0945962e88c1&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Computation helper&quot;
+        }
+      ],
+      &quot;current_input_change&quot;: null,
+      &quot;entry_id&quot;: &quot;a1dd57a1-6e40-4715-be9e-679cc9c5b21d&quot;,
+      &quot;human_disagreement&quot;: {
+        &quot;coefficient_of_variation&quot;: null,
+        &quot;maximum&quot;: null,
+        &quot;mean&quot;: null,
+        &quot;minimum&quot;: null,
+        &quot;missing&quot;: 0,
+        &quot;n&quot;: 0,
+        &quot;pairwise_differences&quot;: [],
+        &quot;pairwise_included&quot;: false,
+        &quot;range&quot;: null,
+        &quot;standard_deviation&quot;: null,
+        &quot;unavailable_reasons&quot;: {
+          &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+          &quot;location&quot;: &quot;No completed scores&quot;,
+          &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+        },
+        &quot;variance&quot;: null
+      },
+      &quot;human_reference_annotations&quot;: [],
+      &quot;human_reference_method&quot;: null,
+      &quot;human_reference_percentage&quot;: null,
+      &quot;included_in_primary_agreement&quot;: true,
+      &quot;independent_human_evaluator_count&quot;: 0,
+      &quot;model_mean_percentage&quot;: 100.0,
+      &quot;objective_run_id_snapshot&quot;: &quot;9763610d-b7ca-4d28-b013-2ab00818aaaa&quot;,
+      &quot;runs&quot;: [
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 1045,
+          &quot;repetition&quot;: 1,
+          &quot;run_id&quot;: &quot;f7c2acf0-c3f6-42e5-b3b5-e32e004b6a42&quot;,
+          &quot;score_percentage&quot;: 100.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        },
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 1180,
+          &quot;repetition&quot;: 2,
+          &quot;run_id&quot;: &quot;951fdaa0-4867-4a93-b9e9-cf498192ec56&quot;,
+          &quot;score_percentage&quot;: 100.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        },
+        {
+          &quot;error_category&quot;: &quot;PROVIDER_REQUEST&quot;,
+          &quot;provider_request_ms&quot;: 432,
+          &quot;repetition&quot;: 3,
+          &quot;run_id&quot;: &quot;5ab2c7d3-dfd6-4441-9baf-f050742d0894&quot;,
+          &quot;score_percentage&quot;: null,
+          &quot;status&quot;: &quot;FAILED&quot;
+        }
+      ],
+      &quot;source_sha256&quot;: &quot;664f3b7cf9e078b9d86fe0a0f21c7d6b5bc68582a0635422b274c791be38efa5&quot;,
+      &quot;submission_id&quot;: &quot;3dc04206-010e-4a5f-bcce-75531b83eb6e&quot;
+    },
+    {
+      &quot;consistency&quot;: {
+        &quot;coefficient_of_variation&quot;: 0.0,
+        &quot;maximum&quot;: 100.0,
+        &quot;mean&quot;: 100.0,
+        &quot;minimum&quot;: 100.0,
+        &quot;missing&quot;: 1,
+        &quot;n&quot;: 2,
+        &quot;pairwise_differences&quot;: [
+          {
+            &quot;absolute_difference&quot;: 0.0,
+            &quot;difference&quot;: 0.0,
+            &quot;first&quot;: 1,
+            &quot;second&quot;: 2
+          }
+        ],
+        &quot;pairwise_included&quot;: true,
+        &quot;range&quot;: 0.0,
+        &quot;standard_deviation&quot;: 0.0,
+        &quot;unavailable_reasons&quot;: {},
+        &quot;variance&quot;: 0.0
+      },
+      &quot;criteria&quot;: [
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: 0.0,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 1,
+            &quot;n&quot;: 2,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: 0.0,
+            &quot;unavailable_reasons&quot;: {},
+            &quot;variance&quot;: 0.0
+          },
+          &quot;criterion_id&quot;: &quot;e0eceab5-c104-475b-8eb4-879aa2a9172b&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Operand identifiers&quot;
+        },
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: 0.0,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 1,
+            &quot;n&quot;: 2,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: 0.0,
+            &quot;unavailable_reasons&quot;: {},
+            &quot;variance&quot;: 0.0
+          },
+          &quot;criterion_id&quot;: &quot;ae9242f2-a026-4e46-8b83-0945962e88c1&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Computation helper&quot;
+        }
+      ],
+      &quot;current_input_change&quot;: null,
+      &quot;entry_id&quot;: &quot;354c8052-165f-4ac9-b6fb-a9c573d9c1f2&quot;,
+      &quot;human_disagreement&quot;: {
+        &quot;coefficient_of_variation&quot;: null,
+        &quot;maximum&quot;: null,
+        &quot;mean&quot;: null,
+        &quot;minimum&quot;: null,
+        &quot;missing&quot;: 0,
+        &quot;n&quot;: 0,
+        &quot;pairwise_differences&quot;: [],
+        &quot;pairwise_included&quot;: false,
+        &quot;range&quot;: null,
+        &quot;standard_deviation&quot;: null,
+        &quot;unavailable_reasons&quot;: {
+          &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+          &quot;location&quot;: &quot;No completed scores&quot;,
+          &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+        },
+        &quot;variance&quot;: null
+      },
+      &quot;human_reference_annotations&quot;: [],
+      &quot;human_reference_method&quot;: null,
+      &quot;human_reference_percentage&quot;: null,
+      &quot;included_in_primary_agreement&quot;: true,
+      &quot;independent_human_evaluator_count&quot;: 0,
+      &quot;model_mean_percentage&quot;: 100.0,
+      &quot;objective_run_id_snapshot&quot;: &quot;da53cbb8-14ce-4d13-aba5-3bab730e329f&quot;,
+      &quot;runs&quot;: [
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 1102,
+          &quot;repetition&quot;: 1,
+          &quot;run_id&quot;: &quot;ee68b524-6909-4c58-87bb-8b3df85fa334&quot;,
+          &quot;score_percentage&quot;: 100.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        },
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 1244,
+          &quot;repetition&quot;: 2,
+          &quot;run_id&quot;: &quot;b3a216e4-656b-439c-a0e0-fa9bfc3a3f02&quot;,
+          &quot;score_percentage&quot;: 100.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        },
+        {
+          &quot;error_category&quot;: &quot;PROVIDER_REQUEST&quot;,
+          &quot;provider_request_ms&quot;: 370,
+          &quot;repetition&quot;: 3,
+          &quot;run_id&quot;: &quot;60db8416-54f6-4ae7-9f85-c632b0288696&quot;,
+          &quot;score_percentage&quot;: null,
+          &quot;status&quot;: &quot;FAILED&quot;
+        }
+      ],
+      &quot;source_sha256&quot;: &quot;da60417d0b5d92cff5e3bb36ff62ad96826a8813a9f33be67f689f3cb17fe76d&quot;,
+      &quot;submission_id&quot;: &quot;019aca1b-f94a-441f-9852-ed51b1c31db6&quot;
+    },
+    {
+      &quot;consistency&quot;: {
+        &quot;coefficient_of_variation&quot;: null,
+        &quot;maximum&quot;: 50.0,
+        &quot;mean&quot;: 50.0,
+        &quot;minimum&quot;: 50.0,
+        &quot;missing&quot;: 2,
+        &quot;n&quot;: 1,
+        &quot;pairwise_differences&quot;: [],
+        &quot;pairwise_included&quot;: true,
+        &quot;range&quot;: 0.0,
+        &quot;standard_deviation&quot;: null,
+        &quot;unavailable_reasons&quot;: {
+          &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+          &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+        },
+        &quot;variance&quot;: null
+      },
+      &quot;criteria&quot;: [
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: null,
+            &quot;maximum&quot;: 5.0,
+            &quot;mean&quot;: 5.0,
+            &quot;minimum&quot;: 5.0,
+            &quot;missing&quot;: 2,
+            &quot;n&quot;: 1,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: null,
+            &quot;unavailable_reasons&quot;: {
+              &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+              &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+            },
+            &quot;variance&quot;: null
+          },
+          &quot;criterion_id&quot;: &quot;e0eceab5-c104-475b-8eb4-879aa2a9172b&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Operand identifiers&quot;
+        },
+        {
+          &quot;consistency&quot;: {
+            &quot;coefficient_of_variation&quot;: null,
+            &quot;maximum&quot;: 0.0,
+            &quot;mean&quot;: 0.0,
+            &quot;minimum&quot;: 0.0,
+            &quot;missing&quot;: 2,
+            &quot;n&quot;: 1,
+            &quot;pairwise_differences&quot;: [],
+            &quot;pairwise_included&quot;: false,
+            &quot;range&quot;: 0.0,
+            &quot;standard_deviation&quot;: null,
+            &quot;unavailable_reasons&quot;: {
+              &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+              &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+            },
+            &quot;variance&quot;: null
+          },
+          &quot;criterion_id&quot;: &quot;ae9242f2-a026-4e46-8b83-0945962e88c1&quot;,
+          &quot;human_independent_scores&quot;: [],
+          &quot;human_reference&quot;: null,
+          &quot;max_marks&quot;: 5.0,
+          &quot;name&quot;: &quot;Computation helper&quot;
+        }
+      ],
+      &quot;current_input_change&quot;: null,
+      &quot;entry_id&quot;: &quot;ab4488b2-bea8-45ce-9acf-f5e1a51daddb&quot;,
+      &quot;human_disagreement&quot;: {
+        &quot;coefficient_of_variation&quot;: null,
+        &quot;maximum&quot;: null,
+        &quot;mean&quot;: null,
+        &quot;minimum&quot;: null,
+        &quot;missing&quot;: 0,
+        &quot;n&quot;: 0,
+        &quot;pairwise_differences&quot;: [],
+        &quot;pairwise_included&quot;: false,
+        &quot;range&quot;: null,
+        &quot;standard_deviation&quot;: null,
+        &quot;unavailable_reasons&quot;: {
+          &quot;coefficient_of_variation&quot;: &quot;Requires at least two scores and a positive mean&quot;,
+          &quot;location&quot;: &quot;No completed scores&quot;,
+          &quot;variance&quot;: &quot;At least two completed repetitions are required&quot;
+        },
+        &quot;variance&quot;: null
+      },
+      &quot;human_reference_annotations&quot;: [],
+      &quot;human_reference_method&quot;: null,
+      &quot;human_reference_percentage&quot;: null,
+      &quot;included_in_primary_agreement&quot;: true,
+      &quot;independent_human_evaluator_count&quot;: 0,
+      &quot;model_mean_percentage&quot;: 50.0,
+      &quot;objective_run_id_snapshot&quot;: &quot;7d5c211b-089b-4dfc-b5bd-45dff80d2414&quot;,
+      &quot;runs&quot;: [
+        {
+          &quot;error_category&quot;: &quot;PROVIDER_REQUEST&quot;,
+          &quot;provider_request_ms&quot;: 351,
+          &quot;repetition&quot;: 1,
+          &quot;run_id&quot;: &quot;5f9d75af-afda-4500-a708-ba7db13a4946&quot;,
+          &quot;score_percentage&quot;: null,
+          &quot;status&quot;: &quot;FAILED&quot;
+        },
+        {
+          &quot;error_category&quot;: &quot;PROVIDER_REQUEST&quot;,
+          &quot;provider_request_ms&quot;: 1102,
+          &quot;repetition&quot;: 2,
+          &quot;run_id&quot;: &quot;80f2b122-041a-4907-bcf0-74cdf384e709&quot;,
+          &quot;score_percentage&quot;: null,
+          &quot;status&quot;: &quot;FAILED&quot;
+        },
+        {
+          &quot;error_category&quot;: null,
+          &quot;provider_request_ms&quot;: 1056,
+          &quot;repetition&quot;: 3,
+          &quot;run_id&quot;: &quot;7220cf2b-4a0e-431d-b463-d820545b2692&quot;,
+          &quot;score_percentage&quot;: 50.0,
+          &quot;status&quot;: &quot;COMPLETED&quot;
+        }
+      ],
+      &quot;source_sha256&quot;: &quot;3549535f2e4076149780ba360887cfd0999569d723893cd0fbf8c8390b8ab623&quot;,
+      &quot;submission_id&quot;: &quot;5dc99419-d68b-4df4-846e-b11e4009add4&quot;
+    }
+  ]
+}</pre></details></section>
+</main></body></html>
