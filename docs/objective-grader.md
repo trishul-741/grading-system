@@ -337,6 +337,17 @@ student strings as text.
 
 ## Failure and crash recovery
 
+For this single-host Windows development setup, `tools/start-dev.ps1` launches
+the objective worker with `--recover-interrupted-local`. The CLI holds an OS
+file lock for its process lifetime, preventing two workers in the same checkout.
+After acquiring it, local recovery marks interrupted RUNNING suites INCOMPLETE
+with `WORKER_RESTARTED`, retains committed test results, marks pending results
+SKIPPED, and releases the submission to FAILED so staff can rerun from the final
+approval panel. No partial score is assigned. Queued jobs and completed grades
+are untouched. Stop pre-locking-version workers before adopting this version.
+Do not enable this flag with workers on other machines or checkouts: the lock is
+local, not a distributed lease. Without the flag, use the operator procedure below.
+
 Execution SYSTEM_ERROR, capacity, validation/configuration mismatch, malformed
 results and unsupported worker behavior never become student failures. Available
 completed evidence stays persisted, remaining tests are SKIPPED, and the score
@@ -355,7 +366,7 @@ trusted operator transactionally mark the stale run INCOMPLETE (score null), mar
 unexecuted evidence SKIPPED and release its still-QUEUED/GRADING submission to
 FAILED before enqueuing a **new run**. Do not reset the old row to QUEUED while its
 worker may still be alive. Status alone is not a distributed fencing generation.
-An audited recovery command/lease protocol is future operational work.
+A distributed recovery/lease protocol remains future operational work.
 
 Historical successful runs remain available by ID after retry failures.
 

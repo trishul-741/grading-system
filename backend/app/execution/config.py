@@ -1,6 +1,7 @@
 """Validated execution limits loaded once for each worker process."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class ExecutionSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="EXECUTION_", extra="ignore", frozen=True, allow_inf_nan=False,
+        env_file=Path(__file__).resolve().parents[3] / ".env",
     )
 
     source_limit_bytes: int = Field(default=64 * 1024, ge=1, le=4 * 1024 * 1024)

@@ -118,27 +118,12 @@ class LLMGradingWorker:
         self.provider = provider if provider is not None else create_provider(self.settings)
         self._provider_override = provider
         self._claims: dict[UUID, UUID] = {}
-        self._quota_scope = hashlib.sha256(json.dumps([
-            self.settings.provider, self.settings.base_url.rstrip("/"),
-            self.settings.api_key.get_secret_value(),
-        ]).encode()).hexdigest()
+        from app.llm_grading.quota import quota_scope
+        self._quota_scope = quota_scope(self.settings)
 
     def _lock_quota(self, db):
-        # All transactions that need both locks acquire quota before assignment.
-        quota = db.scalar(select(LLMProviderQuota).where(
-            LLMProviderQuota.scope_key == self._quota_scope,
-        ).with_for_update().execution_options(populate_existing=True))
-        if quota is None:
-            try:
-                with db.begin_nested():
-                    db.add(LLMProviderQuota(scope_key=self._quota_scope))
-                    db.flush()
-            except IntegrityError:
-                pass
-            quota = db.scalar(select(LLMProviderQuota).where(
-                LLMProviderQuota.scope_key == self._quota_scope,
-            ).with_for_update().execution_options(populate_existing=True))
-        return quota
+        from app.llm_grading.quota import lock_provider_quota
+        return lock_provider_quota(db, self._quota_scope)
 
     def _lock_owned(self, db, run_id: UUID, *, expected_assignment_id: UUID | None = None):
         token = self._claims.get(run_id)

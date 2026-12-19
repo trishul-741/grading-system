@@ -88,6 +88,24 @@ class ObjectiveGradingWorker:
             executor = get_execution_service()
         self.executor = executor
 
+    def recover_interrupted_local_runs(self) -> int:
+        """Call ONLY while holding the local process-lifetime worker lock.
+
+        Preserve committed evidence; interrupted suites cannot receive a score.
+        Releasing the submission lets staff retry using the current configuration.
+        This recovery is for a single-host development deployment, not a cluster.
+        """
+        run_ids = list(self.db.scalars(select(ObjectiveGradingRun.id).where(
+            ObjectiveGradingRun.status == RunStatus.RUNNING,
+        )))
+        self.db.rollback()
+        for run_id in run_ids:
+            self._owned_run_id = run_id
+            self._finish(run_id, RunStatus.INCOMPLETE, 'WORKER_RESTARTED',
+                         'The execution worker restarted before this suite finished. Run objective tests again; committed evidence was preserved.')
+        self._owned_run_id = None
+        return len(run_ids)
+
     def _lock_run(self, run_id: UUID, *, status: RunStatus | None = None,
                   assignment_id: UUID | None = None) -> ObjectiveGradingRun | None:
         discovered_assignment_id = self.db.scalar(
@@ -355,9 +373,11 @@ class ObjectiveGradingWorker:
             return self._finish(claimed_id, RunStatus.INCOMPLETE, "INTERNAL_ERROR", "The grading worker could not finish the test suite.")
 
 
-def main() -> int:
+def _consume() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Process at most one queued run")
+    parser.add_argument("--recover-interrupted-local", action="store_true",
+                        help="Single-host deployment only: recover interrupted runs after acquiring the local worker lock")
     parser.add_argument("--run-id", type=UUID, help="Process this queued run once")
     parser.add_argument("--log-file", default="objective.execution.log")
     arguments = parser.parse_args()
@@ -379,6 +399,9 @@ def main() -> int:
     from app.execution.service import get_execution_service
     executor = get_execution_service()
     try:
+        if arguments.recover_interrupted_local:
+            with SessionLocal() as db:
+                ObjectiveGradingWorker(db, executor=executor, settings=settings).recover_interrupted_local_runs()
         while not cancellation.is_set():
             with SessionLocal() as db:
                 worker = ObjectiveGradingWorker(db, executor=executor, settings=settings)
@@ -397,6 +420,16 @@ def main() -> int:
         handler.close()
         parent_logger.removeHandler(handler)
     return 0
+
+
+def main() -> int:
+    from app.grading.local_worker_lock import objective_worker_lock, WorkerAlreadyRunning
+    try:
+        with objective_worker_lock():
+            return _consume()
+    except WorkerAlreadyRunning:
+        print(json.dumps({'status': 'ALREADY_RUNNING', 'error': 'An objective worker already owns this checkout.'}))
+        return 2
 
 
 if __name__ == "__main__":

@@ -12,10 +12,11 @@ export function Login({onLogin,preview,expired}:{onLogin:(user:User)=>void;previ
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(null);
     const form=new FormData(event.currentTarget);
-    if(register&&password!==form.get('confirm')) {setError(new Error('Passwords do not match.'));return;}
+    const submittedPassword=String(form.get('password') ?? '');
+    if(register&&submittedPassword!==form.get('confirm')) {setError(new Error('Passwords do not match.'));return;}
     setBusy(true);
     try {
-      const credentials={email:form.get('email'),password};
+      const credentials={email:String(form.get('email') ?? '').trim(),password:submittedPassword};
       if(register) {await request('/auth/register','POST',{...credentials,name:form.get('name')});setCreated(true);setRegister(false);}
       const token=await request<{access_token:string;expires_in:number}>('/auth/login','POST',credentials);
       setToken(token.access_token,token.expires_in);

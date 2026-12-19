@@ -464,7 +464,7 @@ def test_rejects_duplicate_and_incompatible_mapping_entries(
     assert incompatible_error.value.reason_code == "INCOMPATIBLE_CRITERION_MAPPING"
 
 
-def test_rejects_multiple_objective_criteria_and_incomplete_test_mapping(
+def test_multiple_objective_criteria_share_score_and_require_complete_mapping(
     db_session, objective_records, users,
 ):
     first = objective_records.add_test("a", "a")
@@ -473,19 +473,14 @@ def test_rejects_multiple_objective_criteria_and_incomplete_test_mapping(
         ("Objective A", EvaluationType.TEST, "50.00", "10.00"),
         ("Objective B", EvaluationType.TEST, "50.00", "10.00"),
     ])
-    with pytest.raises(GradeAggregationWorkflowError) as multiple:
-        approve(db_session, objective_records.assignment, rubrics, [first, second], users["instructor"])
-    assert multiple.value.reason_code == "MULTIPLE_TEST_CRITERIA_UNSUPPORTED"
-
-    for rubric in rubrics:
-        db_session.delete(rubric)
-    db_session.commit()
-    single = add_rubrics(db_session, objective_records.assignment, [
-        ("Only objective", EvaluationType.TEST, "100.00", "10.00"),
-    ])
+    approval = approve(db_session, objective_records.assignment, rubrics, [first, second], users["instructor"])
+    run = add_objective_run(db_session, objective_records, approval.configuration_version, passed=1)
+    result = candidate(db_session, objective_records, users, run, None)
+    assert result.candidate.percentage == Decimal("50.00")
+    assert result.selected_run_ids == ((EvidenceSource.OBJECTIVE, run.id),)
     with pytest.raises(GradeAggregationWorkflowError) as incomplete:
         approve(
-            db_session, objective_records.assignment, single, [first, second],
+            db_session, objective_records.assignment, rubrics, [first, second],
             users["instructor"], test_ids=(first.id,),
         )
     assert incomplete.value.reason_code == "OBJECTIVE_TEST_MAPPING_INCOMPLETE"
@@ -542,6 +537,40 @@ def test_final_grade_preview_is_read_only_and_rechecks_requirements(client, db_s
     assert blocked.status_code == 409, blocked.text
     assert "Active grading work" in blocked.text
     assert db_session.query(FinalGrade).count() == 0
+
+
+def test_approval_survives_new_sessions_and_lost_response_retry(db_session, objective_records, users):
+    from sqlalchemy import select, func
+    from sqlalchemy.orm import Session
+    from app.models import User
+    from app.services.final_grade_service import preview_persisted_grade
+
+    _, _, objective, llm = prepare_combined(db_session, objective_records, users)
+    assignment_id, submission_id = objective_records.assignment.id, objective_records.submission.id
+    actor_id = users['instructor'].id
+    selection = {'objective_run_id': objective.id, 'llm_run_id': llm.id}
+    engine = db_session.get_bind()
+    db_session.rollback()
+
+    # A preview does not depend on the browser or an earlier server session.
+    with Session(engine) as restarted:
+        preview = preview_persisted_grade(restarted, assignment_id, submission_id,
+            actor=restarted.get(User, actor_id), **selection)
+        assert preview.candidate.percentage == Decimal('68.00')
+        assert restarted.scalar(select(func.count()).select_from(FinalGrade)) == 0
+    with Session(engine) as restarted:
+        grade = finalize_persisted_grade(restarted, assignment_id, submission_id,
+            actor=restarted.get(User, actor_id), **selection)
+        grade_id = grade.id
+    # Simulate a committed request whose HTTP response was lost during restart.
+    with Session(engine) as restarted:
+        actor = restarted.get(User, actor_id)
+        grade = get_finalized_grade(restarted, assignment_id, submission_id, actor=actor)
+        assert grade.id == grade_id and grade.final_percentage == Decimal('68.00')
+        repeated = finalize_persisted_grade(restarted, assignment_id, submission_id,
+            actor=actor, **selection)
+        assert repeated.id == grade_id
+        assert restarted.scalar(select(func.count()).select_from(FinalGrade)) == 1
 
 
 @pytest.mark.parametrize("role", ["student", "ta", "other_instructor"])

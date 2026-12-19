@@ -24,4 +24,5 @@ postgres_data/
 .pytest_cache/
 .mypy_cache/
 .test-deps/
+.runtime/
 *.execution.log*

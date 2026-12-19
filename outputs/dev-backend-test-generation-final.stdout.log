@@ -1,0 +1,4 @@
+INFO:     127.0.0.1:54954 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54958 - "POST /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:54960 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/tests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54962 - "POST /auth/logout HTTP/1.1" 204 No Content

@@ -12,6 +12,7 @@ from app.grading.errors import GradingError
 from app.routers.assignments import router as assignment_router
 from app.routers.rubrics import router as rubric_router
 from app.routers.test_cases import router as test_case_router
+from app.routers.test_generation import router as test_generation_router
 from app.routers.reference_solutions import (
     router as reference_solution_router
 )
@@ -58,6 +59,7 @@ async def safe_database_error(_request: Request, _exc: SQLAlchemyError) -> JSONR
 app.include_router(assignment_router)
 app.include_router(rubric_router)
 app.include_router(test_case_router)
+app.include_router(test_generation_router)
 app.include_router(reference_solution_router)
 app.include_router(submission_router)
 app.include_router(objective_grading_router)

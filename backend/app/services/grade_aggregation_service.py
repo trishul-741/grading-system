@@ -162,8 +162,8 @@ def _configuration_snapshot(
         })
     if not rubric_snapshot or total_weight != Decimal("100.00"):
         _fail("RUBRIC_WEIGHT_TOTAL_INVALID", "Rubric weights must total exactly 100.00")
-    if sum(item["evaluation_type"] == EvaluationType.TEST.value for item in rubric_snapshot) > 1:
-        _fail("MULTIPLE_TEST_CRITERIA_UNSUPPORTED", "At most one TEST criterion is supported")
+    # TEST criteria share one suite-level objective component. The aggregation
+    # engine sums their weights and includes the objective percentage only once.
     if any(item["evaluation_type"] == EvaluationType.HYBRID.value for item in rubric_snapshot):
         _fail("HYBRID_UNSUPPORTED", "HYBRID criteria are not supported")
 

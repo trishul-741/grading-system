@@ -1,0 +1,138 @@
+{
+  "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+  "assignment_status": "DRAFT",
+  "job_id": "08f9673c-5f67-4df5-b534-d12cd45c2c66",
+  "request": {
+    "request_id": "e7ed1133-40c7-474c-8005-402b41d181b9",
+    "count": 3,
+    "categories": [
+      "NORMAL",
+      "EDGE",
+      "BOUNDARY"
+    ],
+    "instructions": "Include one case without zeros, one with exactly one zero, and one with two zeros. Use distinct inputs."
+  },
+  "job": {
+    "id": "08f9673c-5f67-4df5-b534-d12cd45c2c66",
+    "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+    "status": "COMPLETED",
+    "prompt_version": "reference-test-generation-v1",
+    "attempt_count": 1,
+    "attempts": [
+      {
+        "attempt": 1,
+        "observed_at": "2026-12-11T11:34:17.138479+00:00",
+        "outcome": "RESPONSE_RECEIVED",
+        "error_category": null,
+        "http_status": 200,
+        "retry_after_seconds": null,
+        "request_id": "req_01m9je3wh7ecwthzes5ekp1w5r",
+        "token_usage": {
+          "prompt_tokens": 602,
+          "completion_tokens": 73,
+          "total_tokens": 675
+        },
+        "quota_snapshot": {
+          "limit_requests": 1000,
+          "remaining_requests": 999,
+          "limit_tokens": 8000,
+          "remaining_tokens": 7229,
+          "reset_requests_seconds": 86.4,
+          "reset_tokens_seconds": 5.782
+        },
+        "response_sha256": "11741cd060e6200e6013061eac65647e29eff3558721049ab0ddc268b7d1fb4e"
+      }
+    ],
+    "generated_test_ids": [
+      "59c0f804-4da1-44f5-8d76-a42318df865a",
+      "04746e8f-4912-4457-968a-0330bf246e01",
+      "112352ff-ee76-4df0-ae2f-32a6287b4f15"
+    ],
+    "skipped_duplicates": 0,
+    "error_category": null,
+    "error_message": null,
+    "failure_kind": null,
+    "queued_at": "2026-12-11T11:34:13.564240Z",
+    "completed_at": "2026-12-11T11:34:39.193352Z",
+    "next_attempt_at": null
+  },
+  "before_approval": [
+    {
+      "id": "04746e8f-4912-4457-968a-0330bf246e01",
+      "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+      "input": "3\n0 5 2\n",
+      "expected_output": "10 0 0\n",
+      "visibility": "HIDDEN",
+      "source": "LLM",
+      "category": "EDGE",
+      "status": "VALIDATED",
+      "created_at": "2026-12-11T11:34:39.070372Z"
+    },
+    {
+      "id": "112352ff-ee76-4df0-ae2f-32a6287b4f15",
+      "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+      "input": "6\n-3 0 0 3 -3 1\n",
+      "expected_output": "0 0 0 0 0 0\n",
+      "visibility": "HIDDEN",
+      "source": "LLM",
+      "category": "BOUNDARY",
+      "status": "VALIDATED",
+      "created_at": "2026-12-11T11:34:39.070372Z"
+    },
+    {
+      "id": "59c0f804-4da1-44f5-8d76-a42318df865a",
+      "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+      "input": "4\n1 2 3 4\n",
+      "expected_output": "24 12 8 6\n",
+      "visibility": "HIDDEN",
+      "source": "LLM",
+      "category": "NORMAL",
+      "status": "VALIDATED",
+      "created_at": "2026-12-11T11:34:39.070372Z"
+    }
+  ],
+  "after_approval": [
+    {
+      "id": "04746e8f-4912-4457-968a-0330bf246e01",
+      "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+      "input": "3\n0 5 2\n",
+      "expected_output": "10 0 0\n",
+      "visibility": "HIDDEN",
+      "source": "LLM",
+      "category": "EDGE",
+      "status": "REJECTED",
+      "created_at": "2026-12-11T11:34:39.070372Z"
+    },
+    {
+      "id": "112352ff-ee76-4df0-ae2f-32a6287b4f15",
+      "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+      "input": "6\n-3 0 0 3 -3 1\n",
+      "expected_output": "0 0 0 0 0 0\n",
+      "visibility": "HIDDEN",
+      "source": "LLM",
+      "category": "BOUNDARY",
+      "status": "APPROVED",
+      "created_at": "2026-12-11T11:34:39.070372Z"
+    },
+    {
+      "id": "59c0f804-4da1-44f5-8d76-a42318df865a",
+      "assignment_id": "b3c2efdd-b133-40cd-b6a6-331316ab0dda",
+      "input": "4\n1 2 3 4\n",
+      "expected_output": "24 12 8 6\n",
+      "visibility": "HIDDEN",
+      "source": "LLM",
+      "category": "NORMAL",
+      "status": "REJECTED",
+      "created_at": "2026-12-11T11:34:39.070372Z"
+    }
+  ],
+  "independent_oracle_passed": 3,
+  "duplicate_request_reused_job": true,
+  "approved_pool_count": 1,
+  "constraint_violations_rejected": 2,
+  "pending_instructor_review_count": 0,
+  "existing_assignment_tests_modified": false,
+  "provider": "openai_compatible",
+  "model": "qwen/qwen3.8-27b",
+  "provider_base_url": "https://api.groq.com/openai/v1"
+}

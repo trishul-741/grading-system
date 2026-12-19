@@ -2,6 +2,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { activeRun, ApiError, errorMessage, request, setDemo, setToken } from './api';
 afterEach(()=>{setToken(null);setDemo(null);vi.unstubAllGlobals();vi.restoreAllMocks();vi.useRealTimers();});
 describe('API transport',()=>{
+  it('does not let an old request invalidate a newer login',async()=>{
+    let finish!: (response: Response)=>void;
+    vi.stubGlobal('fetch',vi.fn().mockImplementation(()=>new Promise<Response>(resolve=>{finish=resolve;})));
+    const dispatchEvent=vi.fn();vi.stubGlobal('window',{dispatchEvent});
+    setToken('old-session');const pending=request('/auth/me');
+    setToken('new-session');finish(new Response(JSON.stringify({detail:'Expired'}),{status:401}));
+    await expect(pending).rejects.toMatchObject({status:401});
+    expect(dispatchEvent).not.toHaveBeenCalled();
+    const fetch=vi.fn().mockResolvedValue(new Response('{}'));vi.stubGlobal('fetch',fetch);
+    await request('/auth/me');expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer new-session');
+  });
+  it('does not invalidate a session during a temporary backend outage',async()=>{
+    const dispatchEvent=vi.fn();vi.stubGlobal('window',{dispatchEvent});
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('{}',{status:503})));
+    setToken('valid-session');await expect(request('/auth/me')).rejects.toMatchObject({status:503});
+    expect(dispatchEvent).not.toHaveBeenCalled();
+  });
   it('uses Bearer identity and JSON payload, without supplied user identity',async()=>{const fetch=vi.fn().mockResolvedValue(new Response(JSON.stringify({id:'record'}),{status:201,headers:{'Content-Type':'application/json'}}));vi.stubGlobal('fetch',fetch);setToken('test-only-token');await request('/assignments/a/submissions/','POST',{language:'CPP',source_code:'int main() {}'});expect(fetch).toHaveBeenCalledWith('/api/assignments/a/submissions/',expect.objectContaining({method:'POST',headers:{Authorization:'Bearer test-only-token','Content-Type':'application/json'},body:JSON.stringify({language:'CPP',source_code:'int main() {}'}),cache:'no-store'}));});
   it('accepts empty 204 deletion responses',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(null,{status:204})));await expect(request('/record','DELETE')).resolves.toBeUndefined();});
   it('keeps human-readable field errors from safe FastAPI validation',()=>{expect(errorMessage([{loc:['body','criteria',0,'awarded_marks'],msg:'Must be positive',type:'value_error'}])).toBe('criteria → 0 → awarded_marks: Must be positive');});

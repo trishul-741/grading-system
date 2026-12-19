@@ -1,6 +1,7 @@
 """Fail-closed signing configuration, supplied by the execution environment."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import HTTPException
 from pydantic import Field, SecretStr, ValidationError, field_validator
@@ -9,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class AuthSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AUTH_", extra="ignore", frozen=True,
+                                     env_file=Path(__file__).resolve().parents[3] / ".env",
                                      hide_input_in_errors=True)
 
     secret_key: SecretStr
