@@ -2,6 +2,8 @@ import uuid
 
 from sqlalchemy import (
     Column,
+    CheckConstraint,
+    Integer,
     String,
     Text,
     DateTime,
@@ -22,6 +24,12 @@ from app.enums import (
 
 class Assignment(Base):
     __tablename__ = "assignments"
+    __table_args__ = (
+        CheckConstraint(
+            "grading_config_version >= 0",
+            name="ck_assignment_grading_config_version",
+        ),
+    )
 
     id = Column(
         UUID(as_uuid=True),
@@ -66,6 +74,13 @@ class Assignment(Base):
         ),
         nullable=False,
         default=AssignmentStatus.DRAFT
+    )
+
+    grading_config_version = Column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
     )
 
     created_at = Column(

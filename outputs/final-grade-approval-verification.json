@@ -1,0 +1,97 @@
+{
+  "assignment_id": "58ada40d-f311-4be8-be4a-2c01297137b2",
+  "submission_id": "aa8b9a34-1510-464e-81b2-06cb9749dd9e",
+  "configuration_version": 15,
+  "dispatch": [],
+  "objective": {
+    "configuration_version": 15,
+    "id": "f91f4d4e-b30e-4908-b1bf-2f3106be72d3",
+    "status": "COMPLETED",
+    "total_tests": 2,
+    "passed_tests": 2,
+    "failed_tests": 0,
+    "correctness_percentage": 100.0
+  },
+  "objective_results": [
+    {
+      "input_data": "4\n1 2 3 4\n",
+      "expected_output": "24 12 8 6\n",
+      "actual_output": "24 12 8 6 ",
+      "outcome": "PASSED"
+    },
+    {
+      "input_data": "5\n-1 1 0 -3 3\n",
+      "expected_output": "0 0 9 0 0\n",
+      "actual_output": "0 0 9 0 0 ",
+      "outcome": "PASSED"
+    }
+  ],
+  "llm": {
+    "configuration_version": 15,
+    "id": "ddaaae66-1904-4035-a9fc-c9a58258e1af",
+    "status": "COMPLETED",
+    "provider": "openai_compatible",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "llm-rubric-v2",
+    "attempt_count": 2,
+    "validated_criterion_count": 3,
+    "llm_raw_score": "39.00",
+    "llm_maximum_score": "40.00",
+    "llm_percentage": "97.5000"
+  },
+  "llm_results": [
+    {
+      "name": "Time complexity\t",
+      "awarded_marks": "20.00",
+      "max_marks": "20.00",
+      "evidence_sufficient": true
+    },
+    {
+      "name": "No-division requirement",
+      "awarded_marks": "10.00",
+      "max_marks": "10.00",
+      "evidence_sufficient": true
+    },
+    {
+      "name": "Readability and implementation clarity",
+      "awarded_marks": "9.00",
+      "max_marks": "10.00",
+      "evidence_sufficient": true
+    }
+  ],
+  "preview": {
+    "final_percentage": "99.00",
+    "configuration_version": 15,
+    "approval_id": "a4ebc21e-c16e-43d7-8858-2db62f1635da",
+    "objective_run_id": "f91f4d4e-b30e-4908-b1bf-2f3106be72d3",
+    "llm_run_id": "ddaaae66-1904-4035-a9fc-c9a58258e1af",
+    "components": [
+      {
+        "source": "OBJECTIVE",
+        "run_id": "f91f4d4e-b30e-4908-b1bf-2f3106be72d3",
+        "rubric_weight": "60.00",
+        "score_percentage": "100.000",
+        "weighted_contribution": "60.00000"
+      },
+      {
+        "source": "LLM",
+        "run_id": "ddaaae66-1904-4035-a9fc-c9a58258e1af",
+        "rubric_weight": "40.00",
+        "score_percentage": "97.5000",
+        "weighted_contribution": "39.000000"
+      }
+    ],
+    "checks": [
+      "Rubric mapping approved",
+      "Required engines completed",
+      "Configuration and source verified",
+      "Rubric evidence sufficient",
+      "Human review requirements satisfied",
+      "Grading queue clear"
+    ]
+  },
+  "duplicate_llm_request_reused_current_run": true,
+  "final_grade_persisted": false,
+  "grade_released": false,
+  "approval_and_release_require_instructor_action": true
+}

@@ -15,8 +15,47 @@ from app.models import AuthSession
 PASSWORD = "a-test-password-with-32-characters!"
 
 
+@pytest.mark.parametrize("account", ["student", "instructor", "ta", "admin"])
+def test_login_for_each_role(raw_client, users, account):
+    response = raw_client.post("/auth/login", json={
+        "email": users[account].email.upper(), "password": PASSWORD,
+    })
+    assert response.status_code == 200
+    profile = raw_client.get("/auth/me", headers=bearer(response.json()["access_token"]))
+    assert profile.status_code == 200
+    assert profile.json()["id"] == str(users[account].id)
+
+
 def bearer(token: str) -> dict:
     return {"Authorization": "Bearer " + token}
+
+
+def test_session_survives_fresh_database_session(raw_client, db_session, users, auth_settings):
+    from sqlalchemy.orm import Session
+    from fastapi.security import HTTPAuthorizationCredentials
+    from app.auth.config import AuthSettings
+    from app.auth.dependencies import get_auth_context
+    response = raw_client.post("/auth/login", json={
+        "email": users["student"].email, "password": PASSWORD,
+    })
+    token = response.json()["access_token"]
+    # Reconstruct settings and ORM state; no process-local session registry.
+    with Session(db_session.get_bind()) as fresh_db:
+        context = get_auth_context(
+            db=fresh_db,
+            credentials=HTTPAuthorizationCredentials(scheme="Bearer", credentials=token),
+            settings=AuthSettings(**auth_settings.model_dump()),
+        )
+        assert context.user.id == users["student"].id
+
+
+def test_settings_file_path_is_independent_of_working_directory(tmp_path, monkeypatch):
+    from app.auth.config import AuthSettings
+    from pathlib import Path
+    monkeypatch.chdir(tmp_path)
+    assert Path(AuthSettings.model_config["env_file"]).is_absolute()
+    monkeypatch.setenv("AUTH_SECRET_KEY", "test-environment-override-" + "x" * 40)
+    assert AuthSettings().secret_key.get_secret_value() == "test-environment-override-" + "x" * 40
 
 
 def test_login_issues_expiring_signed_session_and_safe_profile(raw_client, db_session, users, auth_settings) -> None:

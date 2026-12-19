@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    UniqueConstraint,
     Integer
 )
 
@@ -19,6 +20,9 @@ from app.enums import ProgrammingLanguage
 
 class Submission(Base):
     __tablename__ = "submissions"
+    __table_args__ = (
+        UniqueConstraint("assignment_id", "id", name="uq_submission_assignment_id"),
+    )
 
     id = Column(
         UUID(as_uuid=True),

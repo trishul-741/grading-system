@@ -1,0 +1,23 @@
+const { chromium, expect } = require('../../frontend/node_modules/@playwright/test');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:5173/');
+ const byte=page.locator('.byte-companion');
+ await expect(byte).toHaveAttribute('data-mood','idle');
+ await page.getByRole('button',{name:'Wave to Byte'}).click();await expect(byte).toHaveAttribute('data-mood','wave');
+ await page.locator('#auth-password').focus(); await expect(byte).toHaveAttribute('data-mood','private');
+ await page.getByRole('button',{name:'Show password',exact:true}).click();await expect(byte).toHaveAttribute('data-mood','private');
+ await page.getByRole('button',{name:'Hide password',exact:true}).click();
+ await page.screenshot({path:'outputs/ui-refresh/10-byte-login.png',fullPage:true});
+ await page.getByRole('button',{name:'Instructor preview',exact:true}).click();await expect(page.locator('.byte-compact')).toBeVisible();
+ await page.screenshot({path:'outputs/ui-refresh/11-byte-workspace.png',fullPage:true});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ expect(await page.locator('.byte-body').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+ await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Toggle navigation'}).click();
+ await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeInViewport();
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:'outputs/ui-refresh/12-byte-mobile.png',fullPage:true});
+ expect(errors).toEqual([]);console.log('PASS: wave, password privacy, workspace, reduced motion, mobile navigation, overflow; no browser errors');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

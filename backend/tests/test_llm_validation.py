@@ -52,12 +52,48 @@ def test_multiple_criteria_exact_set_and_order_independence(rubric):
     assert len(evaluation.criteria) == 2
 
 
-def test_source_regions_preserve_actual_windows_line_endings(rubric):
+@pytest.mark.parametrize("source_newline", ["\n", "\r\n", "\r"])
+@pytest.mark.parametrize("excerpt_newline", ["\n", "\r\n", "\r"])
+def test_source_regions_accept_equivalent_line_endings(rubric, source_newline, excerpt_newline):
     item = result(rubric[0])
-    item["evidence"][0]["excerpt"] = "int add(int a, int b) {\r\n    return a + b;"
-    assert validate({"criteria": [item]}, rubric, SOURCE.replace("\n", "\r\n"))
+    excerpt = "int add(int a, int b) {\n    return a + b;".replace("\n", excerpt_newline)
+    item["evidence"][0]["excerpt"] = excerpt
+    source = SOURCE.replace("\n", source_newline)
+    evaluation = validate({"criteria": [item]}, rubric, source)
+    assert evaluation.criteria[0].evidence[0].excerpt == excerpt
+    assert source == SOURCE.replace("\n", source_newline)
+
+
+@pytest.mark.parametrize("excerpt", ["int add(int a, int b) {\nreturn a + b;", "return a - b;"])
+def test_newline_normalization_preserves_code_and_indentation_checks(rubric, excerpt):
+    item = result(rubric[0])
+    item["evidence"][0]["excerpt"] = excerpt
     with pytest.raises(ValidationFailure):
-        validate({"criteria": [item]}, rubric, SOURCE)
+        validate({"criteria": [item]}, rubric, SOURCE.replace("\n", "\r\n"))
+
+
+def test_numbered_prompt_retains_raw_source_and_original_line_positions(rubric):
+    source = SOURCE.replace("\n", "\r\n")
+    prompt = build_prompt({"description": "Addition"}, rubric, source)
+    data = json.loads(prompt[1]["content"])
+    assert data["source_code"] == source
+    assert data["source_lines"] == [
+        {"line": 1, "text": "int add(int a, int b) {"},
+        {"line": 2, "text": "    return a + b;"},
+        {"line": 3, "text": "}"},
+        {"line": 4, "text": "int main() { return add(1, 2); }"},
+    ]
+    assert "Prefer a single-line excerpt" in prompt[0]["content"]
+
+
+def test_legacy_prompt_is_reconstructed_without_new_numbering(rubric):
+    prompt = build_prompt({}, rubric, SOURCE, prompt_version="llm-rubric-v1")
+    assert json.loads(prompt[1]["content"]) == {
+        "data_classification": "UNTRUSTED_STUDENT_SOURCE", "source_code": SOURCE,
+    }
+    assert "source_lines entries" not in prompt[0]["content"]
+    with pytest.raises(ValueError):
+        build_prompt({}, rubric, SOURCE, prompt_version="unsupported")
 
 
 @pytest.mark.parametrize("content", ["not JSON", "```json\n{}\n```", "[]", "null", '{"criteria":[],"criteria":[]}', '{"criteria": [NaN]}'])

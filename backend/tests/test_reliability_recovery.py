@@ -72,7 +72,7 @@ def test_mixed_leases_scan_past_one_hundred_unexpired_jobs(
     runs = {run.id: run for run in db_session.scalars(select(LLMGradingRun))}
     assert all(runs[identifier].status == "RUNNING" for identifier in run_ids[:100])
     last = runs[run_ids[-1]]
-    assert last.status == ("FAILED" if expected_recovered else "RUNNING")
+    assert last.status == ("QUEUED" if expected_recovered else "RUNNING")
     assert last.llm_raw_score is None and not last.results
     if expected_recovered:
         assert last.error_category == "WORKER_INTERRUPTED" and last.claim_token is None

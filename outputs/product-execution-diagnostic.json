@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Headers supplied, missing entry point",
+    "input": "[1,2,3,4]\n",
+    "status": "COMPILE_ERROR",
+    "expected_diagnostic_status": "COMPILE_ERROR",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "/usr/bin/ld: /usr/lib/gcc/x86_64-linux-gnu/12/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':\n(.text+0x17): undefined reference to `main'\ncollect2: error: ld returned 1 exit status\n",
+    "error_category": "COMPILE"
+  },
+  {
+    "name": "Original method with diagnostic JSON-array driver",
+    "input": "[1,2,3,4]\n",
+    "status": "SUCCESS",
+    "expected_diagnostic_status": "SUCCESS",
+    "exit_code": 0,
+    "stdout": "[24,12,8,6]\n",
+    "stderr": "",
+    "error_category": null,
+    "expected_output": "[24,12,8,6]\n",
+    "output_matches": true
+  },
+  {
+    "name": "Original method with driver and zero-containing input",
+    "input": "[-1,1,0,-3,3]\n",
+    "status": "RUNTIME_ERROR",
+    "expected_diagnostic_status": "RUNTIME_ERROR",
+    "exit_code": -8,
+    "stdout": "",
+    "stderr": "",
+    "error_category": "RUNTIME",
+    "expected_output": "[0,0,9,0,0]\n",
+    "output_matches": false
+  }
+]

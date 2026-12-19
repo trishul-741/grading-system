@@ -7,8 +7,46 @@ model, validates every criterion and its evidence, and commits the complete
 result atomically. Student code is never compiled or executed by this worker.
 
 Objective test results, submission status, and final assignment grades remain
-independent. No confidence engine, automatic escalation, feedback release,
-multi-run ensemble, or final-grade aggregation is implemented.
+independent. A completed LLM run does not publish a grade. The separate final-grade
+workflow requires an approved aggregation mapping, finalization, and explicit
+release. Staff can inspect escalation cases through the human-review workflow.
+
+## Diagnose before queueing student work
+
+From the repository root, check configuration without making a provider request:
+
+```powershell
+$env:PYTHONPATH = 'backend'
+& '.venv/Scripts/python.exe' -m app.llm_grading.diagnostics
+```
+
+Then verify the provider with one synthetic addition function and one readability
+criterion (provider charges may apply):
+
+```powershell
+& '.venv/Scripts/python.exe' -m app.llm_grading.diagnostics --probe
+```
+
+The probe uses the real prompt, adapter, JSON schema, and evidence validator. It
+does not read student submissions, claim queued jobs, write grades, retry, or
+print credentials/raw model output. Exit code 0 with `live_probe: passed` means
+the provider returned valid rubric evidence for this small example; it does not
+establish grading accuracy, repeatability, database readiness, or worker health.
+Configuration-only success does not establish provider connectivity.
+
+If the provider requires credits, enable billing on that provider account or
+configure a different provider with its own credential. A Hugging Face token
+cannot authenticate to Gemini. Preserve exact model/endpoint pairing and rerun
+the probe after changing configuration. Restart the API and worker after changing
+environment settings. Existing queued runs retain configuration snapshots; do
+not assume that changing the environment changes their selected model.
+
+After a successful probe, start the independent worker below. In the instructor
+workspace, open a submission, select **LLM rubric**, and queue an evaluation.
+Inspect criterion scores, explanations, evidence locations, suggestions, and
+run metadata. Provider failures must leave scores absent; never interpret a failed
+run as a zero mark. Finalize and release only after reviewing the results and
+the aggregation approval. Objective execution still requires its own worker.
 
 ## Database and processes
 
@@ -63,6 +101,8 @@ or set process environment variables. Do not commit a real API key.
 | `LLM_GRADING_MAX_ATTEMPTS` | Total attempts for each transient-provider request; default 3 |
 | `LLM_GRADING_VALIDATION_ATTEMPTS` | Total candidate responses allowed for malformed evidence; default 2 |
 | `LLM_GRADING_RETRY_BASE_SECONDS` | Bounded exponential-backoff base; default 1 second |
+| `LLM_GRADING_RETRY_MAX_DELAY_SECONDS` | Maximum permitted cooldown for one retry, default 86400 seconds |
+| `LLM_GRADING_RETRY_MAX_ELAPSED_SECONDS` | Total run lifetime measured from enqueue, including quota waits, default 172800 seconds |
 | `LLM_GRADING_MAX_RESPONSE_BYTES` | Accepted response-content limit; default 131072 bytes |
 | `LLM_GRADING_MAX_SOURCE_BYTES` | Submission-source limit; default 65536 bytes |
 | `LLM_GRADING_MAX_SNAPSHOT_BYTES` | Combined assignment/rubric limit; default 262144 bytes |
@@ -79,6 +119,10 @@ are rejected. Missing or incompatible configuration yields a safe HTTP 503 when
 enqueueing. Historical reads do not require provider credentials.
 
 The adapter uses the provider's [Structured Outputs wire contract](https://developers.openai.com/api/docs/guides/structured-outputs).
+The Google Gemini OpenAI-compatible endpoint rejects the `store` field, so the
+adapter omits it for that endpoint. Gemini requests therefore carry no explicit
+non-storage instruction through this field. Omission does not guarantee zero
+data retention. Other OpenAI-compatible endpoints still receive `store: false`.
 Compatibility, model access, retention settings, and scoring quality must be
 verified for the deployment's chosen endpoint. Structured-output support alone
 does not establish grading reliability.
@@ -88,6 +132,43 @@ temporary unavailability receive bounded retries. Structured-output failures
 receive a separate bounded response retry. Attempts are capped, and a provider
 failure never produces a zero-mark student result. Token usage is recorded when
 available; a cost is retained only when reported, with no invented price table.
+
+Groq HTTP 400 responses with the explicit `json_validate_failed` code use the
+bounded provider retry scheduler. Their HTTP status, safe error category,
+request ID, and bounded-response hash are retained in attempt evidence. Other
+HTTP 400 request failures terminate the run.
+
+### Durable retry scheduling
+
+HTTP 429 is recorded as a provider failure. The scheduler uses the greater of
+`Retry-After` and exponential backoff. It accepts seconds and HTTP-date values.
+A delayed run stays `QUEUED` with `next_attempt_at` and keeps its original UUID,
+snapshots and request counters. Workers claim it after its due time, including
+after a process restart. Waiting releases the database transaction and worker claim.
+
+`LLM_GRADING_MAX_ATTEMPTS` caps provider requests per validation candidate.
+`LLM_GRADING_VALIDATION_ATTEMPTS` caps invalid response replacements. Their
+product caps all provider requests for a run, including interrupted attempts.
+The maximum cooldown and total lifetime provide additional bounds. A cooldown
+beyond either configured bound ends the run with a provider failure.
+
+Each request has a persisted attempt number, start/completion time, outcome,
+safe failure category/message, HTTP status, request ID, supplied token counts,
+quota snapshot and response hash when available. Original failed attempt records
+remain available after a later successful retry. Unreported usage remains unknown.
+
+Provider headers supply remaining request/token counts and reset durations.
+Snapshots describe the observation time, and external account usage can change
+the remaining quota. Workers sharing an endpoint and credential share a persisted
+cooldown. Separate credentials in one provider organization require account-level
+coordination because their organizational quota may be shared. The tracker also
+observes supplied reset durations when a remaining count reaches zero. Groq
+documents these remaining counts and reset durations in its response headers.
+[Groq rate-limit documentation](https://console.groq.com/docs/rate-limits).
+
+The API exposes `failure_kind` as `PROVIDER`, `GRADING` or `SYSTEM`, together with
+`attempts`, `next_attempt_at`, `retry_deadline_at`, and `quota_snapshot`.
+Provider failures and invalid grading evidence keep their separate categories.
 
 ## Rubric rules and scoring
 
@@ -161,15 +242,21 @@ A completed single-criterion example has `status: "COMPLETED"`,
 Pydantic serializes decimal scores as decimal strings in the API; model output
 must use numeric JSON values. `latest` returns the most recently queued attempt,
 including a failed attempt. Query the earlier run UUID to retrieve an earlier
-success. A new retry has a new UUID and never overwrites prior results. Concurrent
-active requests for one submission receive HTTP 409.
+success. Automatic retries retain their run UUID. A manual request after a failed
+run creates a new UUID and preserves the failed history. A manual request matching
+a completed ordinary run returns that completed run. Its identity includes source,
+rubric, assignment context, prompt version, provider/model and generation settings.
+Experiment repetitions have distinct run identities. Concurrent active requests
+for one submission receive HTTP 409.
 
 ## Prompt and structured response
 
-The dedicated prompt version, `llm-rubric-v1`, is exported as `PROMPT_VERSION` from
-`backend/app/llm_grading/prompt.py` and persisted per run. Trusted system
+The dedicated prompt version, `llm-rubric-v2`, is exported as `PROMPT_VERSION` from
+[prompt.py](../backend/app/llm_grading/prompt.py) and persisted per run. Trusted system
 instructions contain the assignment context and rubric snapshot. A distinct user
-message carries JSON-encoded source as explicitly untrusted data.
+message carries JSON-encoded source and numbered source lines as explicitly
+untrusted data. Queued `llm-rubric-v1` runs and controlled experiments use their
+original prompt version.
 
 The Pydantic model `Evaluation` in `validation.py` is the canonical model-output
 schema. Inspect its complete JSON schema without a provider request:
@@ -204,6 +291,8 @@ Example model response for one supplied criterion:
 All fields are required, including explicit `null` for unused evidence location
 fields. Evidence kinds distinguish `DIRECT`, `INTERPRETATION`, and `MISSING`.
 Direct excerpts must occur in the submission and in any claimed line range.
+Evidence comparison treats CRLF, LF, and bare CR as equivalent newlines while
+preserving the submitted source, source hash, other whitespace, and code contents.
 Line ranges must be ordered and within the actual source. Global-property
 interpretation can use an explanation without a forced single-line citation.
 Insufficient evidence must be represented explicitly rather than fabricated.
@@ -232,9 +321,11 @@ context; deployment must select a provider suitable for that data. This task doe
 not evaluate live model quality or guarantee determinism from temperature zero.
 
 A worker records interruptions as `WORKER_INTERRUPTED`. Abrupt process death or
-an unavailable database can leave `RUNNING` until its stale deadline; recovery
-fails that attempt with null scores. Ownership tokens fence a recovered worker's
-later writes. The stale deadline must exceed the full bounded request/retry
+an unavailable database can leave `RUNNING` until its stale deadline. Recovery
+records an interrupted request and requeues the same run while its persisted
+attempt and lifetime budgets allow. Exhausted runs fail with null scores.
+Ownership tokens fence a recovered worker's later writes. The stale deadline
+must exceed the full bounded in-process request/retry
 budget, which configuration validation enforces. API/worker configurations must
 agree on model/provider and prompt version; mismatches fail without a score.
 

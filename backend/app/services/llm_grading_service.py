@@ -1,6 +1,6 @@
 """Staff-scoped LLM enqueue/read operations; provider I/O belongs to the worker."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
@@ -17,10 +17,12 @@ from app.grading.errors import GradingError
 from app.llm_grading.config import LLMGradingSettings, get_llm_grading_settings, validate_configuration
 from app.llm_grading.prompt import PROMPT_VERSION, detect_adversarial_indicators
 from app.models.llm_grading import LLMGradingRun
+from app.models.final_grade import FinalGrade
 from app.models.rubric import Rubric
 from app.models.submission import Submission
 from app.models.user import User
 from app.reliability.config import generation_snapshot
+from app.services.grading_configuration import lock_assignment_configuration
 
 
 def _staff_submission(db: Session, assignment_id: UUID, submission_id: UUID,
@@ -29,6 +31,8 @@ def _staff_submission(db: Session, assignment_id: UUID, submission_id: UUID,
         assignment = require_assignment_staff(db, assignment_id, actor)
     except HTTPException as exc:
         raise GradingError(exc.status_code, str(exc.detail)) from None
+    if lock:
+        assignment = lock_assignment_configuration(db, assignment_id)
     query = select(Submission).where(
         Submission.id == submission_id, Submission.assignment_id == assignment_id,
     ).execution_options(autoflush=False, populate_existing=True)
@@ -117,6 +121,11 @@ def enqueue_llm_grading(db: Session, assignment_id: UUID, submission_id: UUID,
                         *, actor: User, settings: LLMGradingSettings | None = None) -> LLMGradingRun:
     try:
         assignment, submission = _staff_submission(db, assignment_id, submission_id, actor, lock=True)
+        if db.scalar(select(FinalGrade.id).where(
+            FinalGrade.assignment_id == assignment_id,
+            FinalGrade.submission_id == submission_id,
+        )) is not None:
+            raise GradingError(409, "Finalized submissions cannot be graded again")
         settings = settings or get_llm_grading_settings()
         validate_configuration(settings)
         if db.scalar(select(LLMGradingRun.id).where(
@@ -125,13 +134,36 @@ def enqueue_llm_grading(db: Session, assignment_id: UUID, submission_id: UUID,
         )) is not None:
             raise GradingError(409, "An LLM grading run is already active for this submission")
         snapshot = build_grading_snapshot(db, assignment, submission, settings)
+        snapshot["configuration_version"] = assignment.grading_config_version
+        config = generation_snapshot(settings)
+        identity_key = grading_identity(assignment_id, submission_id, snapshot, config)
+        completed = list(db.scalars(select(LLMGradingRun).where(
+            LLMGradingRun.submission_id == submission_id,
+            LLMGradingRun.experiment_id.is_(None), LLMGradingRun.status == "COMPLETED",
+            LLMGradingRun.source_sha256 == snapshot["source_sha256"],
+            LLMGradingRun.rubric_sha256 == snapshot["rubric_sha256"],
+            LLMGradingRun.configuration_version == assignment.grading_config_version,
+        ).options(selectinload(LLMGradingRun.results))))
+        for previous in completed:
+            previous_snapshot = {"source_sha256": previous.source_sha256,
+                                 "rubric_sha256": previous.rubric_sha256,
+                                 "assignment_snapshot": previous.assignment_snapshot,
+                                 "configuration_version": previous.configuration_version}
+            if (previous.prompt_version == PROMPT_VERSION and previous.generation_config is not None
+                    and grading_identity(assignment_id, submission_id, previous_snapshot,
+                                         previous.generation_config) == identity_key):
+                db.commit()
+                return previous
+        now = datetime.now(timezone.utc)
         run = LLMGradingRun(
             assignment_id=assignment_id, submission_id=submission_id, status="QUEUED",
             provider=settings.provider, model=settings.model, prompt_version=PROMPT_VERSION,
-            generation_config=generation_snapshot(settings),
+            generation_config=config, identity_key=identity_key,
             rubric_snapshot=snapshot["rubric_snapshot"], rubric_sha256=snapshot["rubric_sha256"],
             assignment_snapshot=snapshot["assignment_snapshot"], source_sha256=snapshot["source_sha256"],
-            language=snapshot["language"], queued_at=datetime.now(timezone.utc),
+            configuration_version=assignment.grading_config_version,
+            language=snapshot["language"], queued_at=now,
+            retry_deadline_at=now + timedelta(seconds=settings.retry_max_elapsed_seconds),
             validated_criterion_count=0, attempt_count=0,
             adversarial_indicators=detect_adversarial_indicators(snapshot["source"]),
         )
@@ -152,6 +184,18 @@ def enqueue_llm_grading(db: Session, assignment_id: UUID, submission_id: UUID,
         raise GradingError(503, "LLM grading persistence is unavailable; retry later") from None
 
 
+def grading_identity(assignment_id, submission_id, snapshot: dict, config: dict) -> str:
+    generation = {name: config.get(name) for name in (
+        "provider", "model", "base_url", "temperature", "max_output_tokens",
+    )}
+    values = {"assignment_id": str(assignment_id), "submission_id": str(submission_id),
+              "source_sha256": snapshot["source_sha256"], "rubric_sha256": snapshot["rubric_sha256"],
+              "assignment": snapshot["assignment_snapshot"], "prompt_version": PROMPT_VERSION,
+              "configuration_version": snapshot.get("configuration_version", 0),
+              "generation": generation}
+    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def get_llm_grading_run(db: Session, assignment_id: UUID, submission_id: UUID,
                         run_id: UUID, *, actor: User) -> LLMGradingRun:
     return _read_run(db, assignment_id, submission_id, actor, run_id=run_id)
@@ -169,7 +213,7 @@ def _read_run(db: Session, assignment_id: UUID, submission_id: UUID, actor: User
         query = select(LLMGradingRun).where(
             LLMGradingRun.assignment_id == assignment_id,
             LLMGradingRun.submission_id == submission_id,
-        ).options(selectinload(LLMGradingRun.results)).execution_options(populate_existing=True)
+        ).options(selectinload(LLMGradingRun.results), selectinload(LLMGradingRun.attempts)).execution_options(populate_existing=True)
         if run_id is not None:
             query = query.where(LLMGradingRun.id == run_id)
         else:

@@ -1,3 +1,8 @@
+from app.routers.final_grades import router as final_grade_router
+from app.routers.grading_workflow import router as grading_workflow_router
+from app.routers.grade_aggregation import router as grade_aggregation_router
+from app.routers.escalation_reviews import router as escalation_review_router
+from app.routers.admin_users import router as admin_users_router
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -7,6 +12,7 @@ from app.grading.errors import GradingError
 from app.routers.assignments import router as assignment_router
 from app.routers.rubrics import router as rubric_router
 from app.routers.test_cases import router as test_case_router
+from app.routers.test_generation import router as test_generation_router
 from app.routers.reference_solutions import (
     router as reference_solution_router
 )
@@ -53,16 +59,22 @@ async def safe_database_error(_request: Request, _exc: SQLAlchemyError) -> JSONR
 app.include_router(assignment_router)
 app.include_router(rubric_router)
 app.include_router(test_case_router)
+app.include_router(test_generation_router)
 app.include_router(reference_solution_router)
 app.include_router(submission_router)
 app.include_router(objective_grading_router)
 app.include_router(llm_grading_router)
 app.include_router(auth_router)
+app.include_router(admin_users_router)
 app.include_router(assignment_membership_router)
 app.include_router(experiment_router)
 app.include_router(human_evaluation_router)
 app.include_router(adversarial_router)
 app.include_router(reliability_analysis_router)
+app.include_router(escalation_review_router)
+app.include_router(grade_aggregation_router)
+app.include_router(final_grade_router)
+app.include_router(grading_workflow_router)
 
 
 @app.get("/")

@@ -111,7 +111,10 @@ def validate_response(content: str, rubric_snapshot: list[dict], source: str,
         returned = [item.criterion_id for item in evaluation.criteria]
         if len(returned) != len(set(returned)) or set(returned) != set(trusted):
             raise ValueError("Criterion set mismatch")
-        lines = source.splitlines(keepends=True)
+        # Newline conventions differ between editor source and model excerpts.
+        # Keep whitespace, token contents, and the cited line boundaries exact.
+        comparison_source = source.replace("\r\n", "\n").replace("\r", "\n")
+        lines = comparison_source.splitlines(keepends=True)
         for item in evaluation.criteria:
             maximum = trusted[item.criterion_id]
             if not maximum.is_finite() or maximum <= 0:
@@ -124,8 +127,11 @@ def validate_response(content: str, rubric_snapshot: list[dict], source: str,
                         raise ValueError("Invalid source region")
                     region = "".join(lines[evidence.line_start - 1:evidence.line_end])
                 else:
-                    region = source
-                if evidence.excerpt is not None and evidence.excerpt not in region:
+                    region = comparison_source
+                excerpt = evidence.excerpt
+                if excerpt is not None:
+                    excerpt = excerpt.replace("\r\n", "\n").replace("\r", "\n")
+                if excerpt is not None and excerpt not in region:
                     raise ValueError("Unlocatable source excerpt")
             if len(json.dumps([entry.model_dump(mode="json") for entry in item.evidence])) > 65536:
                 raise ValueError("Persisted evidence size")

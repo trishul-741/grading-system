@@ -15,12 +15,17 @@ from app.models.assignment import Assignment
 from app.models.test_case import TestCase
 from app.models.user import User
 from app.schemas.test_case import TestCaseCreate, TestCaseUpdate
+from app.services.grading_configuration import (
+    advance_grading_configuration_version,
+    lock_assignment_configuration,
+)
 
 
 def create_test_case(
     db: Session, assignment_id: UUID, data: TestCaseCreate, *, actor: User,
 ) -> TestCase:
     require_assignment_manage(db, assignment_id, actor)
+    lock_assignment_configuration(db, assignment_id)
     test_case = TestCase(assignment_id=assignment_id, **data.model_dump(), status=TestStatus.DRAFT)
     db.add(test_case)
     db.commit()
@@ -62,6 +67,7 @@ def get_test_case(
 
 def _managed_test(db: Session, test_case: TestCase, *, actor: User) -> TestCase:
     require_assignment_manage(db, test_case.assignment_id, actor)
+    lock_assignment_configuration(db, test_case.assignment_id)
     return get_test_case(db, test_case.id, actor=actor, assignment_id=test_case.assignment_id)
 
 
@@ -69,10 +75,14 @@ def update_test_case(
     db: Session, test_case: TestCase, data: TestCaseUpdate, *, actor: User,
 ) -> TestCase:
     test_case = _managed_test(db, test_case, actor=actor)
+    assignment = db.get(Assignment, test_case.assignment_id)
+    was_approved = test_case.status == TestStatus.APPROVED
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(test_case, key, value)
     # Editing content invalidates approval independently of the caller's route.
     test_case.status = TestStatus.DRAFT
+    if was_approved:
+        advance_grading_configuration_version(assignment)
     db.commit()
     db.refresh(test_case)
     return test_case
@@ -80,7 +90,11 @@ def update_test_case(
 
 def validate_test_case(db: Session, test_case: TestCase, *, actor: User) -> TestCase:
     test_case = _managed_test(db, test_case, actor=actor)
+    assignment = db.get(Assignment, test_case.assignment_id)
+    was_approved = test_case.status == TestStatus.APPROVED
     test_case.status = TestStatus.VALIDATED
+    if was_approved:
+        advance_grading_configuration_version(assignment)
     db.commit()
     db.refresh(test_case)
     return test_case
@@ -91,6 +105,8 @@ def approve_test_case(db: Session, test_case: TestCase, *, actor: User) -> TestC
     if test_case.status != TestStatus.VALIDATED:
         raise HTTPException(400, "Only validated test cases can be approved")
     test_case.status = TestStatus.APPROVED
+    assignment = db.get(Assignment, test_case.assignment_id)
+    advance_grading_configuration_version(assignment)
     db.commit()
     db.refresh(test_case)
     return test_case
@@ -98,7 +114,11 @@ def approve_test_case(db: Session, test_case: TestCase, *, actor: User) -> TestC
 
 def reject_test_case(db: Session, test_case: TestCase, *, actor: User) -> TestCase:
     test_case = _managed_test(db, test_case, actor=actor)
+    assignment = db.get(Assignment, test_case.assignment_id)
+    was_approved = test_case.status == TestStatus.APPROVED
     test_case.status = TestStatus.REJECTED
+    if was_approved:
+        advance_grading_configuration_version(assignment)
     db.commit()
     db.refresh(test_case)
     return test_case
@@ -106,5 +126,9 @@ def reject_test_case(db: Session, test_case: TestCase, *, actor: User) -> TestCa
 
 def delete_test_case(db: Session, test_case: TestCase, *, actor: User) -> None:
     test_case = _managed_test(db, test_case, actor=actor)
+    assignment = db.get(Assignment, test_case.assignment_id)
+    was_approved = test_case.status == TestStatus.APPROVED
     db.delete(test_case)
+    if was_approved:
+        advance_grading_configuration_version(assignment)
     db.commit()

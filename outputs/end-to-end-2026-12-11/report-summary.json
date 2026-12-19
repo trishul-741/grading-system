@@ -1,0 +1,32 @@
+{
+  "document": "C:\\Users\\Adneya Khatate\\Documents\\MAJOR PROJECT\\grading-system\\outputs\\end-to-end-2026-12-11\\grading-system-end-to-end-test-report.docx",
+  "backend": {
+    "tests": 904,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4
+  },
+  "frontend": {
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "logical_checks": {
+    "passed": 45,
+    "failed": 9,
+    "blocked": 1,
+    "total": 55
+  },
+  "live_states": {
+    "COMPLETED": 7,
+    "FAILED": 5
+  },
+  "live_provider_requests": 14,
+  "ordinary_live_requests": 4,
+  "ordinary_completed": 4,
+  "objective_passed_cases": 8,
+  "persisted_grading_runs": 27,
+  "report_pages": 10,
+  "layout_verified": true
+}

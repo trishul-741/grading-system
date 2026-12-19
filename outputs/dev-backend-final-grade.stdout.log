@@ -1,0 +1,135 @@
+INFO:     127.0.0.1:60292 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60295 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60297 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60299 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow/dispatch HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:60301 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow/dispatch HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:60303 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60312 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53342 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53345 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50554 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50559 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50561 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50563 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50565 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/preview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50567 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow/dispatch HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:50569 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50571 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50573 - "POST /auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50784 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50786 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50788 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50790 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50792 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50794 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50796 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/preview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50798 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow/dispatch HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:50800 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50802 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50804 - "POST /auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:61521 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61522 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61523 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61524 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61525 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57557 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57559 - "GET /auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57561 - "GET /assignments/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57560 - "GET /assignments/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52005 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52006 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53761 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54731 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49421 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59825 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56552 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56551 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/tests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56553 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/tests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53376 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52875 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53428 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53429 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53427 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62367 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53430 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52569 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow/dispatch HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:52570 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52571 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52574 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52573 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52572 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52059 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52058 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52455 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50554 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49366 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63060 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58830 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50588 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63695 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57182 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53968 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56569 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55869 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61258 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49673 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51858 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49218 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/0324766b-87a7-4aae-aa52-7530d625b121 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63978 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59989 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62909 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59988 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57311 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grade/llm HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51050 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51051 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51054 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51052 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51053 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51055 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57407 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/ddaaae66-1904-4035-a9fc-c9a58258e1af HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49997 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/preview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64816 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64817 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64818 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64821 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/ddaaae66-1904-4035-a9fc-c9a58258e1af HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64819 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64820 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65253 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61578 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61577 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61579 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61581 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61580 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61582 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/ddaaae66-1904-4035-a9fc-c9a58258e1af HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62708 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50879 - "POST /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64245 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64242 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/rubrics/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52958 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64243 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64244 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-workflow HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64246 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/final-grade/release HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62774 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/llm-grading-runs/ddaaae66-1904-4035-a9fc-c9a58258e1af HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57931 - "POST /auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50650 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51377 - "GET /auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64086 - "GET /assignments/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61378 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58266 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53158 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53157 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53160 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53159 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58767 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/released-grade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58769 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/released-grade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58768 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57592 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63823 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63822 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63825 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/released-grade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63824 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54169 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54171 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/released-grade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54168 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54170 - "GET /assignments/58ada40d-f311-4be8-be4a-2c01297137b2/submissions/aa8b9a34-1510-464e-81b2-06cb9749dd9e/grading-runs/latest HTTP/1.1" 200 OK

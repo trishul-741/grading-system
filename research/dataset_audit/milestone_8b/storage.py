@@ -44,13 +44,33 @@ def local_account():
     require(sid is not None, "Cannot determine the local coordinator account")
     return sid[0].decode("ascii")
 
+def is_reserved_windows_name(name):
+    """Reject reserved Windows device names on Python 3.11+."""
+    if os.name != "nt":
+        return False
+
+    # Python 3.13+ provides the platform's own check.
+    if hasattr(os.path, "isreserved"):
+        return os.path.isreserved(name)
+
+    # Compatibility fallback for older Python versions.
+    if name.endswith((" ", ".")) or ":" in name:
+        return True
+
+    stem = name.split(".", 1)[0].upper()
+
+    reserved = {"CON", "PRN", "AUX", "NUL"}
+    reserved.update(f"COM{i}" for i in range(1, 10))
+    reserved.update(f"LPT{i}" for i in range(1, 10))
+
+    return stem in reserved
 
 def private_path(root, relative):
     """Reject symbolic links, junctions and paths escaping the private root."""
     relative = Path(relative)
     require(not relative.is_absolute() and all(
         re.fullmatch(r"[A-Za-z0-9_.-]+", part) and not part.endswith(".")
-        and not (os.name == "nt" and os.path.isreserved(part))
+        and not (os.name == "nt" and is_reserved_windows_name(part))
         for part in relative.parts
     ), "Invalid private artifact path")
     path = root

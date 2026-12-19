@@ -17,11 +17,12 @@ from app.models import Rubric, Submission
 
 
 @pytest.fixture
-def llm_settings():
-    return LLMGradingSettings(
+def llm_settings(request):
+    settings = LLMGradingSettings(
         provider="openai_compatible", model="mock-model-for-tests", api_key="test-only-secret",
         retry_base_seconds=0, max_attempts=3, validation_attempts=2,
     )
+    return settings.model_copy(update=getattr(request, "param", {}))
 
 
 @pytest.fixture
@@ -93,6 +94,17 @@ def load_run(db_session, run_id):
     return db_session.get(LLMGradingRun, run_id)
 
 
+def test_queued_legacy_run_uses_its_original_prompt(db_session, llm_job, llm_settings):
+    records, rubric, run_id = llm_job
+    run = load_run(db_session, run_id)
+    run.prompt_version = "llm-rubric-v1"
+    db_session.commit()
+    provider = SequenceProvider(response_for(rubric))
+    assert worker_for(db_session, llm_settings, provider).run_once()
+    assert load_run(db_session, run_id).status == "COMPLETED"
+    assert "source_lines" not in json.loads(provider.calls[0][0][1]["content"])
+
+
 def test_worker_validates_and_persists_independent_scores(db_session, llm_job, llm_settings):
     records, rubric, run_id = llm_job
     provider = SequenceProvider(response_for(rubric))
@@ -111,6 +123,96 @@ def test_worker_validates_and_persists_independent_scores(db_session, llm_job, l
     assert db_session.get(Submission, records.submission.id).status == "SUBMITTED"
     from app.models.objective_grading import ObjectiveGradingRun
     assert not list(db_session.scalars(select(ObjectiveGradingRun)))
+
+
+@pytest.mark.parametrize("llm_settings", [{
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "max_attempts": 1, "validation_attempts": 1,
+}], indirect=True)
+@pytest.mark.parametrize("case", [
+    "valid", "marks", "uuid", "missing", "duplicate", "oversize", "excerpt", "extra",
+])
+def test_gemini_worker_keeps_local_validation_and_persistence_guards(
+    db_session, llm_job, llm_settings, monkeypatch, case,
+):
+    from app.llm_grading.provider import OpenAICompatibleProvider
+    from test_llm_provider import envelope, transport
+
+    _, rubric, run_id = llm_job
+    value = json.loads(response_for(rubric))
+    criterion = value["criteria"][0]
+    if case == "marks":
+        criterion["awarded_marks"] = 5.01
+    elif case == "uuid":
+        criterion["criterion_id"] = "00000000-0000-0000-0000-000000000001"
+    elif case == "missing":
+        value["criteria"] = []
+    elif case == "duplicate":
+        value["criteria"].append(criterion)
+    elif case == "oversize":
+        criterion["evidence"] *= 11
+    elif case == "excerpt":
+        criterion["evidence"][0]["excerpt"] = "not in the submitted code"
+    elif case == "extra":
+        criterion["confidence"] = 1
+
+    captured = transport(monkeypatch, envelope(json.dumps(value)))
+    assert worker_for(db_session, llm_settings, OpenAICompatibleProvider(llm_settings)).run_once()
+    sent_schema = json.loads(captured["request"].data)["response_format"]["json_schema"]["schema"]
+    assert "maxItems" not in sent_schema["properties"]["criteria"]
+    run = load_run(db_session, run_id)
+    assert run.attempt_count == 1
+    if case == "valid":
+        assert run.status == "COMPLETED"
+        assert run.llm_raw_score == Decimal("3.50")
+        assert run.llm_maximum_score == Decimal("5.00")
+        assert run.llm_percentage == Decimal("70.0000")
+        assert len(run.results) == run.validated_criterion_count == 1
+    else:
+        assert run.status == "FAILED" and run.error_category == "INVALID_RESPONSE"
+        assert run.llm_raw_score is run.llm_maximum_score is run.llm_percentage is None
+        assert not run.results and run.validated_criterion_count == 0
+
+
+def test_worker_claim_attempt_response_and_completion_lock_assignment_first(
+    db_session, llm_job, llm_settings, monkeypatch,
+):
+    import app.llm_grading.worker as worker_module
+
+    records, rubric, _ = llm_job
+    original_lock = worker_module.lock_assignment_configuration
+    locked_assignments = []
+
+    def track_assignment_lock(session, assignment_id):
+        locked_assignments.append(assignment_id)
+        return original_lock(session, assignment_id)
+
+    monkeypatch.setattr(worker_module, "lock_assignment_configuration", track_assignment_lock)
+    assert worker_for(db_session, llm_settings, SequenceProvider(response_for(rubric))).run_once()
+
+    assert locked_assignments == [records.assignment.id] * 5
+
+
+def test_worker_failure_persistence_locks_assignment_first(
+    db_session, llm_job, llm_settings, monkeypatch,
+):
+    import app.llm_grading.worker as worker_module
+
+    records, _, _ = llm_job
+    original_lock = worker_module.lock_assignment_configuration
+    locked_assignments = []
+
+    def track_assignment_lock(session, assignment_id):
+        locked_assignments.append(assignment_id)
+        return original_lock(session, assignment_id)
+
+    monkeypatch.setattr(worker_module, "lock_assignment_configuration", track_assignment_lock)
+    provider = SequenceProvider(ProviderError("PROVIDER_AUTHENTICATION", "Provider authentication failed."))
+    assert worker_for(db_session, llm_settings, provider).run_once()
+
+    assert locked_assignments == [records.assignment.id] * 4
+    run = load_run(db_session, llm_job[2])
+    assert run.status == "FAILED" and run.llm_raw_score is None
 
 
 @pytest.mark.parametrize("category", ["PROVIDER_TIMEOUT", "PROVIDER_RATE_LIMIT", "PROVIDER_UNAVAILABLE"])
@@ -149,6 +251,51 @@ def test_transient_failure_can_recover(db_session, llm_job, llm_settings):
     worker_for(db_session, llm_settings, provider).run_once()
     assert load_run(db_session, run_id).status == "COMPLETED"
     assert len(provider.calls) == 2
+
+
+def test_rate_limit_waits_for_provider_cooldown(db_session, llm_job, llm_settings, monkeypatch):
+    import app.llm_grading.worker as worker_module
+
+    now = datetime.now(timezone.utc)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    monkeypatch.setattr(worker_module, "datetime", Clock)
+    _, rubric, run_id = llm_job
+    provider = SequenceProvider(
+        ProviderError("PROVIDER_RATE_LIMIT", "Provider rate limited.",
+                      retryable=True, retry_after_seconds=45),
+        response_for(rubric),
+    )
+    delays = []
+
+    class Cancellation:
+        def is_set(self):
+            return False
+
+        def wait(self, delay):
+            delays.append(delay)
+            return False
+
+    worker = worker_for(db_session, llm_settings, provider)
+    assert worker.claim_next() == run_id
+    worker.process_run(run_id, cancel_event=Cancellation())
+    assert delays == []
+    run = load_run(db_session, run_id)
+    assert run.status == "QUEUED" and run.attempt_count == 1
+    assert run.failure_kind == "PROVIDER"
+    assert not worker.run_once()
+    now += timedelta(seconds=46)
+    restarted = worker_for(db_session, llm_settings, provider)
+    assert restarted.run_once()
+    run = load_run(db_session, run_id)
+    assert run.status == "COMPLETED" and run.attempt_count == 2
+    assert run.attempts[0].error_category == "PROVIDER_RATE_LIMIT"
+    assert run.attempts[1].outcome == "VALIDATED"
+    assert run.error_category is None and run.failure_kind is None
 
 
 def test_invalid_response_exhaustion_does_not_fabricate_results(db_session, llm_job, llm_settings):
@@ -226,7 +373,7 @@ def test_second_worker_cannot_claim_an_already_claimed_run(db_session, llm_job, 
     assert not second_provider.calls
 
 
-def test_stale_interrupted_worker_is_failed_without_zero_score(db_session, llm_job, llm_settings):
+def test_stale_interrupted_worker_is_requeued_without_zero_score(db_session, llm_job, llm_settings):
     _, _, run_id = llm_job
     worker = worker_for(db_session, llm_settings, SequenceProvider())
     assert worker.claim_next() == run_id
@@ -235,7 +382,7 @@ def test_stale_interrupted_worker_is_failed_without_zero_score(db_session, llm_j
     db_session.commit()
     assert worker.recover_stale_runs() == 1
     run = load_run(db_session, run_id)
-    assert run.status == "FAILED" and run.error_category == "WORKER_INTERRUPTED"
+    assert run.status == "QUEUED" and run.error_category == "WORKER_INTERRUPTED"
     assert run.llm_raw_score is None and not run.results
 
 
@@ -265,9 +412,11 @@ def test_failed_retry_preserves_successful_history(db_session, llm_job, llm_sett
 
     records, rubric, first_id = llm_job
     worker_for(db_session, llm_settings, SequenceProvider(response_for(rubric))).run_once()
+    # A changed generation configuration creates a distinct grading identity.
+    changed_settings = llm_settings.model_copy(update={"temperature": 0.5})
     second = enqueue_llm_grading(
         db_session, records.assignment.id, records.submission.id,
-        actor=users["instructor"], settings=llm_settings,
+        actor=users["instructor"], settings=changed_settings,
     )
     second_id = second.id
     worker_for(db_session, llm_settings, SequenceProvider(
@@ -319,7 +468,7 @@ def test_recovered_worker_cannot_publish_late_result(db_session, llm_job, llm_se
     assert first.claim_next() == run_id
     first.process_run(run_id)
     run = load_run(db_session, run_id)
-    assert run.status == "FAILED" and run.error_category == "WORKER_INTERRUPTED"
+    assert run.status == "QUEUED" and run.error_category == "WORKER_INTERRUPTED"
     assert run.claim_token is None and run.llm_raw_score is None and not run.results
 
 

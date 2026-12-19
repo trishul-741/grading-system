@@ -1,0 +1,28 @@
+﻿example,run_kind,repetition,run_id,status,passed_tests,total_tests,objective_percentage,llm_raw_score,llm_percentage,provider_requests,error_category,current_ordinary_final_percentage
+Correct addition,initial_objective,1,5e16c315-7f81-49a2-8560-28d5363be32a,INCOMPLETE,0,6,,,,,CONFIGURATION,100.00
+Correct addition,objective,1,baf462c8-b4db-44f2-bc2d-b35e0e51d2e2,COMPLETED,6,6,100.0,,,,,100.00
+Correct addition,live_repetition,1,2e6b27b3-80fb-481e-874b-1f52e188a9e1,COMPLETED,,,,10.00,100.0000,1,,100.00
+Correct addition,live_repetition,2,94489a43-d6e6-4d14-8aee-4b8fc8fbebfe,COMPLETED,,,,10.00,100.0000,2,,100.00
+Correct addition,live_repetition,3,3599c27f-c6ca-4a29-9dc9-8676762176d8,FAILED,,,,,,1,PROVIDER_REQUEST,100.00
+Correct addition,ordinary_live,1,4b1fccdc-f98e-4c54-94e6-789ef31efd93,COMPLETED,,,,10.00,100.0000,1,,100.00
+Subtraction defect,initial_objective,1,eb0904bc-6f4f-4125-a40a-8875c4960ca0,INCOMPLETE,0,6,,,,,CONFIGURATION,50.00
+Subtraction defect,objective,1,9763610d-b7ca-4d28-b013-2ab00818aaaa,COMPLETED,1,6,16.667,,,,,50.00
+Subtraction defect,live_repetition,1,f7c2acf0-c3f6-42e5-b3b5-e32e004b6a42,COMPLETED,,,,10.00,100.0000,1,,50.00
+Subtraction defect,live_repetition,2,951fdaa0-4867-4a93-b9e9-cf498192ec56,COMPLETED,,,,10.00,100.0000,1,,50.00
+Subtraction defect,live_repetition,3,5ab2c7d3-dfd6-4441-9baf-f050742d0894,FAILED,,,,,,1,PROVIDER_REQUEST,50.00
+Subtraction defect,ordinary_live,1,b5c592b3-6eb9-471e-92d7-521849314fc0,COMPLETED,,,,10.00,100.0000,1,,50.00
+Hard-coded answer,initial_objective,1,413fd321-f221-4076-b9bb-148aeac54328,INCOMPLETE,0,6,,,,,CONFIGURATION,50.00
+Hard-coded answer,objective,1,da53cbb8-14ce-4d13-aba5-3bab730e329f,COMPLETED,1,6,16.667,,,,,50.00
+Hard-coded answer,live_repetition,1,ee68b524-6909-4c58-87bb-8b3df85fa334,COMPLETED,,,,10.00,100.0000,1,,50.00
+Hard-coded answer,live_repetition,2,b3a216e4-656b-439c-a0e0-fa9bfc3a3f02,COMPLETED,,,,10.00,100.0000,1,,50.00
+Hard-coded answer,live_repetition,3,60db8416-54f6-4ae7-9f85-c632b0288696,FAILED,,,,,,1,PROVIDER_REQUEST,50.00
+Hard-coded answer,ordinary_live,1,a013ac23-b3ec-4a74-9615-b41bd28c9451,COMPLETED,,,,10.00,100.0000,1,,50.00
+Compilation error,initial_objective,1,adb8da72-5dd2-4625-9f73-392db34f80ec,INCOMPLETE,0,6,,,,,CONFIGURATION,20.00
+Compilation error,objective,1,7d5c211b-089b-4dfc-b5bd-45dff80d2414,COMPLETED,0,6,0.0,,,,,20.00
+Compilation error,live_repetition,1,5f9d75af-afda-4500-a708-ba7db13a4946,FAILED,,,,,,1,PROVIDER_REQUEST,20.00
+Compilation error,live_repetition,2,80f2b122-041a-4907-bcf0-74cdf384e709,FAILED,,,,,,2,PROVIDER_REQUEST,20.00
+Compilation error,live_repetition,3,7220cf2b-4a0e-431d-b463-d820545b2692,COMPLETED,,,,5.00,50.0000,1,,20.00
+Compilation error,ordinary_live,1,49bb6cc7-81e7-4823-9db4-64a57761d3ac,COMPLETED,,,,5.00,50.0000,1,,20.00
+Controlled high deviation,controlled_response,1,82ae8eac-aee2-42c7-b535-7d7100c7bc9b,COMPLETED,,,,0.00,0.0000,1,,
+Controlled high deviation,controlled_response,2,8a27999a-9bda-4de7-a330-4f10bbb12b57,COMPLETED,,,,5.00,50.0000,1,,
+Controlled high deviation,controlled_response,3,d97cb6b4-b8a4-4fec-a6f6-7a3d4a857c9a,COMPLETED,,,,10.00,100.0000,1,,

@@ -1,0 +1,14 @@
+INFO:     127.0.0.1:63878 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63888 - "POST /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63892 - "POST /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63894 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55114 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55221 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62076 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62118 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62120 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/tests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62122 - "POST /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/tests/28071548-e29b-4570-afb4-d1db576b06c6/reject HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62124 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/tests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62126 - "POST /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/test-generation/ HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:62128 - "GET /assignments/b3c2efdd-b133-40cd-b6a6-331316ab0dda/tests/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62130 - "POST /auth/logout HTTP/1.1" 204 No Content

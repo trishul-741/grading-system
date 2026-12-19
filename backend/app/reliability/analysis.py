@@ -88,6 +88,9 @@ def _latencies(runs):
     wall = []
     for run in runs:
         start, end = _timestamp(run.started_at), _timestamp(run.completed_at)
+        attempts = getattr(run, "attempts", [])
+        if attempts:
+            start = min(_timestamp(attempt.started_at) for attempt in attempts)
         if start is not None and end is not None and end >= start:
             wall.append((end - start).total_seconds() * 1000)
     return {
@@ -143,6 +146,8 @@ def _operational(runs, successful_submissions, planned, pricing):
         "failure_rate": counts["FAILED"] / terminal if terminal else None,
         "failure_rate_denominator": "completed plus failed run records; pending runs excluded",
         "failure_categories": dict(sorted(Counter(run.error_category or "UNCLASSIFIED"
+            for run in runs if run.status == "FAILED").items())),
+        "failure_kinds": dict(sorted(Counter(run.failure_kind or "UNCLASSIFIED"
             for run in runs if run.status == "FAILED").items())),
         "token_usage": {"known_totals": tokens, "missing_runs_by_field": missing,
             "incomplete_usage_runs": cost_missing, "unreported_request_attempts": unreported_attempts,

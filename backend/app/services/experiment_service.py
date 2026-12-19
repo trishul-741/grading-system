@@ -46,7 +46,8 @@ def _load(db, assignment_id, experiment_id, *, lock=False):
     query = select(GradingExperiment).where(
         GradingExperiment.id == experiment_id, GradingExperiment.assignment_id == assignment_id,
     ).options(selectinload(GradingExperiment.entries).selectinload(ExperimentSubmission.attempts)
-              .selectinload(ExperimentAttempt.run).selectinload(LLMGradingRun.results))
+              .selectinload(ExperimentAttempt.run).options(
+                  selectinload(LLMGradingRun.results), selectinload(LLMGradingRun.attempts)))
     if lock:
         query = query.with_for_update()
     experiment = db.scalar(query.execution_options(populate_existing=True))

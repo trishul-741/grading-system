@@ -1,0 +1,19 @@
+
+> gradelab-frontend@1.0.0 dev
+> vite --host 127.0.0.1
+
+
+  VITE v6.4.6  ready in 1435 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+1:17:57 am [vite] (client) hmr update /src/GradeManagement.tsx
+1:17:57 am [vite] (client) hmr update /src/GradeManagement.tsx
+2:04:22 am [vite] (client) hmr update /src/Login.tsx
+2:04:22 am [vite] (client) hmr update /src/Login.tsx
+2:04:29 am [vite] (client) hmr update /src/App.tsx, /src/Login.tsx, /src/ui.tsx, /src/submissions.tsx, /src/assignments.tsx, /src/experiments.tsx, /src/GradingWorkflow.tsx, /src/EscalationReviews.tsx, /src/TestGeneration.tsx, /src/GradeManagement.tsx, /src/Experience.tsx
+2:30:44 am [vite] (client) hmr update /src/GradeManagement.tsx
+2:30:44 am [vite] (client) hmr update /src/GradeManagement.tsx
+2:30:45 am [vite] (client) hmr invalidate /src/GradeManagement.tsx Could not Fast Refresh ("buildMappings" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:30:45 am [vite] (client) hmr update /src/submissions.tsx, /src/assignments.tsx, /src/EscalationReviews.tsx
+2:30:45 am [vite] (client) hmr invalidate /src/submissions.tsx Could not Fast Refresh ("clearDrafts" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+2:30:45 am [vite] (client) hmr update /src/App.tsx, /src/assignments.tsx

@@ -31,6 +31,8 @@ class ObjectiveGradingRun(Base):
         CheckConstraint("correctness_percentage IS NULL OR (correctness_percentage >= 0 AND correctness_percentage <= 100)", name="ck_objective_run_score_range"),
         CheckConstraint("(status = 'COMPLETED' AND correctness_percentage IS NOT NULL AND total_tests > 0 AND passed_tests + failed_tests = total_tests) OR (status <> 'COMPLETED' AND correctness_percentage IS NULL)", name="ck_objective_run_complete_score"),
         CheckConstraint("length(source_sha256) = 64", name="ck_objective_run_source_hash"),
+        CheckConstraint("configuration_version >= 0", name="ck_objective_run_configuration_version"),
+        UniqueConstraint("id", "assignment_id", "submission_id", name="uq_objective_run_identity"),
         Index("uq_objective_active_submission", "submission_id", unique=True,
               postgresql_where=text("status IN ('QUEUED', 'RUNNING')"),
               sqlite_where=text("status IN ('QUEUED', 'RUNNING')")),
@@ -54,6 +56,7 @@ class ObjectiveGradingRun(Base):
     engine_version = Column(String(32), nullable=False)
     comparison_policy_version = Column(String(64), nullable=False)
     execution_engine_version = Column(String(32), nullable=False)
+    configuration_version = Column(Integer, nullable=False, default=0, server_default="0")
     source_sha256 = Column(String(64), nullable=False)
     language = Column(String(32), nullable=False)
     previous_submission_status = Column(String(32), nullable=False)

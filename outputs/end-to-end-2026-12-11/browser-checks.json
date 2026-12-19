@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "name": "Browser sign-in and assignment dashboard",
+      "passed": true,
+      "details": "Authenticated instructor session opened the live dashboard."
+    },
+    {
+      "name": "Browser assignment details",
+      "passed": true,
+      "details": "The API-created assignment renders in the frontend."
+    },
+    {
+      "name": "Browser objective result",
+      "passed": true,
+      "details": "Correct solution displays its objective score."
+    },
+    {
+      "name": "Browser source editor",
+      "passed": true,
+      "details": "The read-only Monaco source editor loaded."
+    },
+    {
+      "name": "Browser rubric panel",
+      "passed": true,
+      "details": "Rubric evaluation panel opened."
+    },
+    {
+      "name": "Browser runtime errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "errors": []
+}

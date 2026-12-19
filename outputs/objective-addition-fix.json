@@ -1,0 +1,150 @@
+{
+  "assignment_id": "b0592321-d935-4f16-8fbd-838a69fa12a4",
+  "original_submission_id": "81290ff6-623e-491b-9b33-4fb8f5dbb6a2",
+  "before": {
+    "description": "Implement int add(int a, int b), returning the sum. Synthetic test only.",
+    "constraints": null,
+    "input_format": null,
+    "output_format": null,
+    "source_code": "#include <iostream>\r\n#include <vector>\r\n#include <utility> // for std::pair\r\n\r\n// Function to add two integers\r\nint add(int a, int b) {\r\n    return a + b; // Simple addition\r\n}\r\n\r\nint main() {\r\n    // Synthetic test cases: {a, b}\r\n    std::vector<std::pair<int, int>> tests = {\r\n        {0, 0},\r\n        {1, 2},\r\n        {-5, 5},\r\n        {100, 200},\r\n        {-10, -20}\r\n    };\r\n\r\n    std::cout << \"Running synthetic tests for add(a, b):\\n\";\r\n    for (const auto &t : tests) {\r\n        int result = add(t.first, t.second);\r\n        std::cout << \"add(\" << t.first << \", \" << t.second << \") = \" << result << \"\\n\";\r\n    }\r\n\r\n    return 0;\r\n}\r\n",
+    "tests": [
+      {
+        "id": "487d8b05-6099-4483-90d9-15aac753ad1a",
+        "input": "0, 0",
+        "expected_output": "\t\n0",
+        "status": "APPROVED"
+      },
+      {
+        "id": "9bb1b816-f6c1-4472-8f7b-fd4c22cc19e0",
+        "input": "1, 2",
+        "expected_output": "3",
+        "status": "APPROVED"
+      },
+      {
+        "id": "c9d17d50-a1e4-44da-8a15-aaf62b38d416",
+        "input": "-5, 5",
+        "expected_output": "0",
+        "status": "APPROVED"
+      }
+    ]
+  },
+  "submission_id": "b96a3e48-d1e7-403b-8d49-8793bbe406d0",
+  "submission_number": 2,
+  "run_id": "e951c229-2c40-4129-b7da-2cec18cc99a1",
+  "status": "QUEUED",
+  "total_tests": 13,
+  "corrected_source": "#include <iostream>\n\nint add(int a, int b) {\n    return a + b;\n}\n\nint main() {\n    int first, second;\n    if (!(std::cin >> first >> second)) {\n        return 1;\n    }\n    std::cout << add(first, second) << '\\n';\n    return 0;\n}\n",
+  "verification": {
+    "status": "COMPLETED",
+    "passed": 13,
+    "failed": 0,
+    "total": 13,
+    "objective_percentage": "100.000",
+    "results": [
+      {
+        "position": 1,
+        "input": "0 0\n",
+        "expected_output": "0\n",
+        "actual_output": "0\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 2,
+        "input": "1 2\n",
+        "expected_output": "3\n",
+        "actual_output": "3\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 3,
+        "input": "-5 5\n",
+        "expected_output": "0\n",
+        "actual_output": "0\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 4,
+        "input": "12 8\n",
+        "expected_output": "20\n",
+        "actual_output": "20\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 5,
+        "input": "-12 -8\n",
+        "expected_output": "-20\n",
+        "actual_output": "-20\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 6,
+        "input": "-7 12\n",
+        "expected_output": "5\n",
+        "actual_output": "5\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 7,
+        "input": "12 -7\n",
+        "expected_output": "5\n",
+        "actual_output": "5\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 8,
+        "input": "0 42\n",
+        "expected_output": "42\n",
+        "actual_output": "42\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 9,
+        "input": "42 0\n",
+        "expected_output": "42\n",
+        "actual_output": "42\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 10,
+        "input": "-42 0\n",
+        "expected_output": "-42\n",
+        "actual_output": "-42\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 11,
+        "input": "1000000000 1000000000\n",
+        "expected_output": "2000000000\n",
+        "actual_output": "2000000000\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 12,
+        "input": "2147483647 0\n",
+        "expected_output": "2147483647\n",
+        "actual_output": "2147483647\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      },
+      {
+        "position": 13,
+        "input": "-2147483648 0\n",
+        "expected_output": "-2147483648\n",
+        "actual_output": "-2147483648\n",
+        "outcome": "PASSED",
+        "execution_status": "SUCCESS"
+      }
+    ]
+  }
+}

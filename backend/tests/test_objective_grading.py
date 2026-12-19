@@ -417,6 +417,29 @@ def test_worker_commits_claim_and_closes_read_transaction_before_execution(db_se
     assert observations == [False]
 
 
+def test_worker_claim_result_and_completion_lock_assignment_before_run(
+    db_session, objective_records, monkeypatch,
+) -> None:
+    import app.grading.worker as worker_module
+
+    objective_records.add_test("x", "x")
+    queued = enqueue(db_session, objective_records)
+    original_lock = worker_module.lock_assignment_configuration
+    locked_assignments = []
+
+    def track_assignment_lock(session, assignment_id):
+        locked_assignments.append(assignment_id)
+        return original_lock(session, assignment_id)
+
+    monkeypatch.setattr(worker_module, "lock_assignment_configuration", track_assignment_lock)
+    completed = process(db_session, queued, FakeExecutor(succeeded("x")))
+
+    assert completed.status == RunStatus.COMPLETED
+    assert locked_assignments == [objective_records.assignment.id] * 3
+    assert completed.configuration_version == objective_records.assignment.grading_config_version
+    assert objective_records.submission.status == "SUBMITTED"
+
+
 @pytest.mark.parametrize("malformed", [None, "secret-execution-raw-text", {"status": "SUCCESS"}, ExecutionResult.model_construct(status=ExecutionStatus.SUCCESS, exit_code=8)])
 def test_malformed_executor_results_cannot_create_a_score(db_session, objective_records, malformed) -> None:
     objective_records.add_test("private-input", "expected")

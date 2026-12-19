@@ -27,6 +27,7 @@ from app.grading.enums import RunStatus, TestOutcome
 from app.grading.errors import GradingError
 from app.models import Assignment, Submission
 from app.models.objective_grading import ObjectiveGradingRun, ObjectiveTestResult
+from app.services.grading_configuration import lock_assignment_configuration
 from app.services.objective_grading_service import GRADING_ENGINE_VERSION, EXECUTION_ENGINE_VERSION
 
 
@@ -57,6 +58,7 @@ class TestSnapshot:
 @dataclass(frozen=True)
 class JobSnapshot:
     id: UUID
+    assignment_id: UUID
     submission_id: UUID
     source_code: str
     language: ProgrammingLanguage
@@ -86,33 +88,70 @@ class ObjectiveGradingWorker:
             executor = get_execution_service()
         self.executor = executor
 
+    def recover_interrupted_local_runs(self) -> int:
+        """Call ONLY while holding the local process-lifetime worker lock.
+
+        Preserve committed evidence; interrupted suites cannot receive a score.
+        Releasing the submission lets staff retry using the current configuration.
+        This recovery is for a single-host development deployment, not a cluster.
+        """
+        run_ids = list(self.db.scalars(select(ObjectiveGradingRun.id).where(
+            ObjectiveGradingRun.status == RunStatus.RUNNING,
+        )))
+        self.db.rollback()
+        for run_id in run_ids:
+            self._owned_run_id = run_id
+            self._finish(run_id, RunStatus.INCOMPLETE, 'WORKER_RESTARTED',
+                         'The execution worker restarted before this suite finished. Run objective tests again; committed evidence was preserved.')
+        self._owned_run_id = None
+        return len(run_ids)
+
+    def _lock_run(self, run_id: UUID, *, status: RunStatus | None = None,
+                  assignment_id: UUID | None = None) -> ObjectiveGradingRun | None:
+        discovered_assignment_id = self.db.scalar(
+            select(ObjectiveGradingRun.assignment_id)
+            .where(ObjectiveGradingRun.id == run_id)
+        )
+        if discovered_assignment_id is None:
+            return None
+        if assignment_id is not None and discovered_assignment_id != assignment_id:
+            raise ConfigurationError()
+        lock_assignment_configuration(self.db, discovered_assignment_id)
+        query = select(ObjectiveGradingRun).where(
+            ObjectiveGradingRun.id == run_id,
+            ObjectiveGradingRun.assignment_id == discovered_assignment_id,
+        )
+        if status is not None:
+            query = query.where(ObjectiveGradingRun.status == status)
+        return self.db.scalar(query.with_for_update().execution_options(populate_existing=True))
+
     def _claim(self, run_id: UUID | None) -> UUID | None:
         self._owned_run_id = None
-        query = select(ObjectiveGradingRun.id, ObjectiveGradingRun.submission_id).where(
+        query = select(ObjectiveGradingRun.id).where(
             ObjectiveGradingRun.status == RunStatus.QUEUED,
         )
         if run_id is not None:
             query = query.where(ObjectiveGradingRun.id == run_id)
-        selected = self.db.execute(query.order_by(ObjectiveGradingRun.queued_at, ObjectiveGradingRun.id)
-                                   .limit(1).with_for_update(skip_locked=True)).first()
-        if selected is None:
+        candidate_id = self.db.scalar(
+            query.order_by(ObjectiveGradingRun.queued_at, ObjectiveGradingRun.id).limit(1)
+        )
+        if candidate_id is None:
             self.db.rollback()
             return None
-        claimed = self.db.execute(update(ObjectiveGradingRun).where(
-            ObjectiveGradingRun.id == selected.id, ObjectiveGradingRun.status == RunStatus.QUEUED,
-        ).values(status=RunStatus.RUNNING, started_at=datetime.now(timezone.utc))
-            .execution_options(synchronize_session=False))
-        if claimed.rowcount != 1:
+        run = self._lock_run(candidate_id, status=RunStatus.QUEUED)
+        if run is None:
             self.db.rollback()
             return None
+        run.status = RunStatus.RUNNING
+        run.started_at = datetime.now(timezone.utc)
         transitioned = self.db.execute(update(Submission).where(
-            Submission.id == selected.submission_id, Submission.status == "QUEUED",
+            Submission.id == run.submission_id, Submission.status == "QUEUED",
         ).values(status="GRADING").execution_options(synchronize_session=False))
         # Never hold the claim transaction open while invoking Docker.
         self.db.commit()
         if transitioned.rowcount == 1:
-            self._owned_run_id = selected.id
-        return selected.id
+            self._owned_run_id = run.id
+        return run.id
 
     def _snapshot(self, run_id: UUID) -> JobSnapshot:
         if self._owned_run_id != run_id:
@@ -156,7 +195,10 @@ class ObjectiveGradingWorker:
             tests.append(TestSnapshot(row.id, row.test_case_id_snapshot, row.input_data, row.expected_output))
         if snapshot_size > self.settings.max_snapshot_bytes:
             raise ConfigurationError()
-        snapshot = JobSnapshot(run.id, run.submission_id, submission.source_code, language, limits, tuple(tests))
+        snapshot = JobSnapshot(
+            run.id, run.assignment_id, run.submission_id, submission.source_code,
+            language, limits, tuple(tests),
+        )
         self.db.commit()  # Release the snapshot's read transaction before Docker.
         return snapshot
 
@@ -184,9 +226,10 @@ class ObjectiveGradingWorker:
 
     def _save_result(self, job: JobSnapshot, test: TestSnapshot,
                      result: ExecutionResult) -> bool:
-        run = self.db.scalar(select(ObjectiveGradingRun).where(ObjectiveGradingRun.id == job.id)
-                             .with_for_update().execution_options(populate_existing=True))
-        if run is None or run.status != RunStatus.RUNNING:
+        run = self._lock_run(
+            job.id, status=RunStatus.RUNNING, assignment_id=job.assignment_id,
+        )
+        if run is None:
             self.db.rollback()
             return False  # Recovery/deletion revoked this worker's ownership.
         row = self.db.get(ObjectiveTestResult, test.id, populate_existing=True)
@@ -239,12 +282,17 @@ class ObjectiveGradingWorker:
     def _finish(self, run_id: UUID, status: RunStatus, category: str | None = None,
                 message: str | None = None) -> ObjectiveGradingRun | None:
         try:
-            run = self.db.scalar(select(ObjectiveGradingRun).where(ObjectiveGradingRun.id == run_id)
-                                 .with_for_update().options(selectinload(ObjectiveGradingRun.results))
-                                 .execution_options(populate_existing=True))
-            if run is None or run.status != RunStatus.RUNNING:
+            run = self._lock_run(run_id, status=RunStatus.RUNNING)
+            if run is None:
                 self.db.rollback()
                 return self._load(run_id)
+            self.db.expire(run, ["results"])
+            list(run.results)
+            assignment = self.db.get(Assignment, run.assignment_id, populate_existing=True)
+            if assignment is None or run.configuration_version > assignment.grading_config_version:
+                status = RunStatus.INCOMPLETE
+                category = "CONFIGURATION"
+                message = "Grading configuration is incompatible; enqueue a new run."
             passed = sum(row.outcome == TestOutcome.PASSED for row in run.results)
             failed = sum(row.outcome in _STUDENT_FAILURES for row in run.results)
             if status == RunStatus.COMPLETED and (passed + failed != run.total_tests
@@ -325,9 +373,11 @@ class ObjectiveGradingWorker:
             return self._finish(claimed_id, RunStatus.INCOMPLETE, "INTERNAL_ERROR", "The grading worker could not finish the test suite.")
 
 
-def main() -> int:
+def _consume() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Process at most one queued run")
+    parser.add_argument("--recover-interrupted-local", action="store_true",
+                        help="Single-host deployment only: recover interrupted runs after acquiring the local worker lock")
     parser.add_argument("--run-id", type=UUID, help="Process this queued run once")
     parser.add_argument("--log-file", default="objective.execution.log")
     arguments = parser.parse_args()
@@ -349,6 +399,9 @@ def main() -> int:
     from app.execution.service import get_execution_service
     executor = get_execution_service()
     try:
+        if arguments.recover_interrupted_local:
+            with SessionLocal() as db:
+                ObjectiveGradingWorker(db, executor=executor, settings=settings).recover_interrupted_local_runs()
         while not cancellation.is_set():
             with SessionLocal() as db:
                 worker = ObjectiveGradingWorker(db, executor=executor, settings=settings)
@@ -367,6 +420,16 @@ def main() -> int:
         handler.close()
         parent_logger.removeHandler(handler)
     return 0
+
+
+def main() -> int:
+    from app.grading.local_worker_lock import objective_worker_lock, WorkerAlreadyRunning
+    try:
+        with objective_worker_lock():
+            return _consume()
+    except WorkerAlreadyRunning:
+        print(json.dumps({'status': 'ALREADY_RUNNING', 'error': 'An objective worker already owns this checkout.'}))
+        return 2
 
 
 if __name__ == "__main__":

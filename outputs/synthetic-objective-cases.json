@@ -1,0 +1,120 @@
+{
+  "assignment_id": "b0592321-d935-4f16-8fbd-838a69fa12a4",
+  "assignment_title": "[TEST] Gemini live verification 34267f3bbf",
+  "input_contract": "Two whitespace-separated signed 32-bit integers. Their sum must fit int.",
+  "output_contract": "Print only the integer sum.",
+  "reference_passed": 10,
+  "total_approved_tests": 13,
+  "cases": [
+    {
+      "name": "Positive operands",
+      "input": "12 8\n",
+      "expected_output": "20\n",
+      "category": "NORMAL",
+      "visibility": "PUBLIC",
+      "reference_output": "20\n",
+      "created": true,
+      "id": "fe2b9f9a-bfa5-45b7-b887-bbd0b4fa405e",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Negative operands",
+      "input": "-12 -8\n",
+      "expected_output": "-20\n",
+      "category": "NORMAL",
+      "visibility": "HIDDEN",
+      "reference_output": "-20\n",
+      "created": true,
+      "id": "8a119c44-2057-4b7d-ad5c-fe449a4a8571",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Negative first operand",
+      "input": "-7 12\n",
+      "expected_output": "5\n",
+      "category": "EDGE",
+      "visibility": "HIDDEN",
+      "reference_output": "5\n",
+      "created": true,
+      "id": "4e546b04-3477-439d-b0c3-56d62a531ce6",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Negative second operand",
+      "input": "12 -7\n",
+      "expected_output": "5\n",
+      "category": "EDGE",
+      "visibility": "HIDDEN",
+      "reference_output": "5\n",
+      "created": true,
+      "id": "c1152e94-5602-44f4-9785-8b65a200a4de",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Zero first operand",
+      "input": "0 42\n",
+      "expected_output": "42\n",
+      "category": "EDGE",
+      "visibility": "PUBLIC",
+      "reference_output": "42\n",
+      "created": true,
+      "id": "ce5bee5d-5045-4d4b-8452-9f368608a7ba",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Zero second operand",
+      "input": "42 0\n",
+      "expected_output": "42\n",
+      "category": "EDGE",
+      "visibility": "HIDDEN",
+      "reference_output": "42\n",
+      "created": true,
+      "id": "b3e2dc86-a0cf-408f-b152-2514c9d9a791",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Negative plus zero",
+      "input": "-42 0\n",
+      "expected_output": "-42\n",
+      "category": "EDGE",
+      "visibility": "HIDDEN",
+      "reference_output": "-42\n",
+      "created": true,
+      "id": "09fecb24-83ea-43b3-9150-468f7353686c",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Large positive sum",
+      "input": "1000000000 1000000000\n",
+      "expected_output": "2000000000\n",
+      "category": "BOUNDARY",
+      "visibility": "HIDDEN",
+      "reference_output": "2000000000\n",
+      "created": true,
+      "id": "9cfe596a-f0e5-4270-bf24-d7f429c36db8",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Maximum signed integer",
+      "input": "2147483647 0\n",
+      "expected_output": "2147483647\n",
+      "category": "BOUNDARY",
+      "visibility": "HIDDEN",
+      "reference_output": "2147483647\n",
+      "created": true,
+      "id": "9904a6fd-e9e8-44bc-80c2-b52c2b5d61eb",
+      "status": "APPROVED"
+    },
+    {
+      "name": "Minimum signed integer",
+      "input": "-2147483648 0\n",
+      "expected_output": "-2147483648\n",
+      "category": "BOUNDARY",
+      "visibility": "HIDDEN",
+      "reference_output": "-2147483648\n",
+      "created": true,
+      "id": "5baf38cf-7647-4e4f-b0e9-5da1d6283098",
+      "status": "APPROVED"
+    }
+  ]
+}
